@@ -1,0 +1,10 @@
+{
+  "name": "Circuit IQ — R&D Electronics Mastery",
+  "short_name": "Circuit IQ",
+  "description": "Spaced-repetition flashcards for sensors, components, power electronics, and embedded design.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0a0c10",
+  "theme_color": "#06b6d4",
+  "icons": [{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}

@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0">
+<meta name="theme-color" content="#06b6d4">
+<title>Circuit IQ — R&D Electronics Mastery</title>
+<link rel="manifest" href="manifest.json">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0c10;--bg2:#0e1218;--card:#141a22;--card2:#1a222c;
+  --line:#222c38;--line2:#2c3845;
+  --txt:#e7edf3;--txt2:#9fb0c0;--txt3:#647689;
+  --accent:#06b6d4;--accent2:#10b981;
+  --good:#10b981;--mid:#f59e0b;--bad:#ef4444;
+  --sensors:#06b6d4;--active:#8b5cf6;--passive:#f59e0b;
+  --power:#ef4444;--comms:#10b981;--pcb:#3b82f6;
+  --radius:18px;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:'DM Sans',system-ui,sans-serif;background:var(--bg);color:var(--txt);overflow-x:hidden;-webkit-font-smoothing:antialiased;background-image:linear-gradient(rgba(6,182,212,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(6,182,212,.04) 1px,transparent 1px),radial-gradient(1200px 600px at 50% -10%,rgba(6,182,212,.08),transparent 70%);background-size:34px 34px,34px 34px,100% 100%}
+.app{max-width:520px;margin:0 auto;min-height:100vh;position:relative}
+.screen{display:none;padding:18px 18px calc(88px + env(safe-area-inset-bottom));animation:fade .3s ease}
+.screen.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top) + 10px) 0 14px}
+.logo{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:.05em;line-height:1}
+.logo span{color:var(--accent)}
+.tagline{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.16em;color:var(--txt3);margin-top:2px}
+.streakpill{display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700}
+.xpwrap{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;margin-bottom:14px}
+.xprow{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.lvl{font-family:'Bebas Neue',sans-serif;font-size:22px}
+.lvl small{font-family:'DM Mono',monospace;font-size:10px;color:var(--txt3);letter-spacing:.12em;display:block;font-weight:400}
+.xpnum{font-family:'DM Mono',monospace;font-size:12px;color:var(--txt2)}
+.xpbar{height:8px;background:var(--bg);border-radius:999px;overflow:hidden;border:1px solid var(--line)}
+.xpbar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:999px;transition:width .6s cubic-bezier(.2,.9,.2,1)}
+.statstrip{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.stat b{font-family:'Bebas Neue',sans-serif;font-size:26px;display:block;line-height:1}
+.stat span{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.12em;color:var(--txt3)}
+.sectiontitle{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.18em;color:var(--txt3);margin:6px 2px 12px;text-transform:uppercase}
+.cats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cat{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;cursor:pointer;overflow:hidden;transition:transform .15s,border-color .15s}
+.cat:active{transform:scale(.97)}
+.cat::before{content:'';position:absolute;inset:0;background:var(--cc);opacity:.07}
+.cat .ic{font-size:24px;margin-bottom:8px;display:block}
+.cat .nm{font-weight:700;font-size:14px;margin-bottom:3px}
+.cat .ct{font-family:'DM Mono',monospace;font-size:10px;color:var(--txt3)}
+.cat .bar{height:4px;background:var(--bg);border-radius:999px;margin-top:10px;overflow:hidden}
+.cat .bar i{display:block;height:100%;background:var(--cc);border-radius:999px;transition:width .5s}
+.cat .pct{position:absolute;top:12px;right:12px;font-family:'DM Mono',monospace;font-size:11px;color:var(--cc)}
+.btn{display:block;width:100%;border:none;border-radius:13px;padding:15px;font-family:'DM Sans',sans-serif;font-weight:700;font-size:16px;cursor:pointer;transition:transform .12s,opacity .12s}
+.btn:active{transform:scale(.98)}
+.btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#04121a}
+.btn-ghost{background:var(--card);border:1px solid var(--line2);color:var(--txt)}
+.btn-row{display:flex;gap:10px;margin-top:10px}
+.btn-row .btn{flex:1}
+.fab{position:fixed;right:calc(50% - 260px + 18px);bottom:calc(20px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;color:#04121a;font-size:24px;cursor:pointer;box-shadow:0 6px 24px rgba(6,182,212,.4);z-index:40;display:flex;align-items:center;justify-content:center;transition:transform .15s}
+.fab:active{transform:scale(.9)}
+@media(max-width:556px){.fab{right:18px}}
+.studytop{display:flex;align-items:center;gap:12px;margin-bottom:16px;padding-top:calc(env(safe-area-inset-top) + 6px)}
+.iconbtn{width:40px;height:40px;border-radius:12px;background:var(--card);border:1px solid var(--line);color:var(--txt);font-size:18px;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.progwrap{flex:1}
+.progmeta{display:flex;justify-content:space-between;font-family:'DM Mono',monospace;font-size:11px;color:var(--txt2);margin-bottom:6px}
+.prog{height:6px;background:var(--card);border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .4s}
+.timer{font-family:'DM Mono',monospace;font-size:12px;color:var(--txt3);min-width:40px;text-align:right}
+.flashcard{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px 20px;min-height:320px;display:flex;flex-direction:column;position:relative;overflow:hidden;margin-bottom:14px}
+.flashcard::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:var(--cc,var(--accent))}
+.cardmeta{display:flex;align-items:center;gap:7px;margin-bottom:16px}
+.chip{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.1em;padding:4px 9px;border-radius:999px;border:1px solid var(--line2);color:var(--txt2)}
+.chip.catchip{color:var(--cc);border-color:var(--cc);background:color-mix(in srgb,var(--cc) 12%,transparent)}
+.diff-Beginner{color:var(--good)}.diff-Intermediate{color:var(--mid)}.diff-Advanced{color:var(--bad)}
+.qtext{font-size:20px;font-weight:700;line-height:1.35;margin-bottom:auto}
+.atext{margin-top:16px;padding-top:16px;border-top:1px dashed var(--line2);font-size:15px;line-height:1.5;color:var(--txt);animation:fade .3s}
+.atext .lab{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.14em;color:var(--accent);display:block;margin-bottom:6px}
+.explain{margin-top:12px;font-size:13px;line-height:1.55;color:var(--txt2);background:var(--bg2);border:1px solid var(--line);border-radius:11px;padding:12px}
+.explain .lab{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.14em;color:var(--txt3);display:block;margin-bottom:5px}
+.choices{display:flex;flex-direction:column;gap:9px;margin-top:16px}
+.choice{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:13px 14px;text-align:left;font-size:14px;cursor:pointer;color:var(--txt);font-family:inherit;display:flex;gap:10px;align-items:center;transition:.12s;line-height:1.35}
+.choice .key{font-family:'DM Mono',monospace;font-size:11px;color:var(--txt3);border:1px solid var(--line2);border-radius:6px;width:24px;height:24px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.choice.correct{border-color:var(--good);background:color-mix(in srgb,var(--good) 14%,transparent)}
+.choice.correct .key{border-color:var(--good);color:var(--good)}
+.choice.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,transparent)}
+.choice.wrong .key{border-color:var(--bad);color:var(--bad)}
+.choice.dim{opacity:.4}
+.tfrow{display:flex;gap:12px;margin-top:18px}
+.tfrow .choice{flex:1;justify-content:center;font-weight:700;font-size:17px}
+.cardactions{margin-top:16px}
+.tapreveal{text-align:center;font-family:'DM Mono',monospace;font-size:12px;color:var(--txt3);letter-spacing:.1em;padding:14px;border:1px dashed var(--line2);border-radius:12px;cursor:pointer}
+.ratings{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;animation:fade .25s}
+.rate{border:1px solid var(--line2);background:var(--card2);border-radius:12px;padding:13px 6px;cursor:pointer;text-align:center;font-family:inherit;color:var(--txt)}
+.rate b{display:block;font-weight:700;font-size:15px}
+.rate small{font-family:'DM Mono',monospace;font-size:9px;color:var(--txt3);letter-spacing:.08em}
+.rate.nope b{color:var(--bad)}.rate.kinda b{color:var(--mid)}.rate.know b{color:var(--good)}
+.completewrap{text-align:center;padding-top:24px}
+.bigemoji{font-size:60px;margin-bottom:8px}
+.completewrap h1{font-family:'Bebas Neue',sans-serif;font-size:42px;letter-spacing:.03em;line-height:1}
+.completewrap .sub{color:var(--txt2);margin:8px 0 20px;font-size:14px}
+.resultgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.resultcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.resultcard b{font-family:'Bebas Neue',sans-serif;font-size:32px;display:block;line-height:1}
+.resultcard span{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.12em;color:var(--txt3)}
+.xpgain{background:color-mix(in srgb,var(--accent) 14%,transparent);border:1px solid var(--accent);border-radius:14px;padding:16px;margin-bottom:20px;font-family:'Bebas Neue',sans-serif;font-size:28px;color:var(--accent)}
+.dashgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.dcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.dcard b{font-family:'Bebas Neue',sans-serif;font-size:28px;display:block;line-height:1}
+.dcard span{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.12em;color:var(--txt3)}
+.catprog{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
+.catprog .cprow{display:flex;align-items:center;gap:10px;margin-bottom:7px}
+.catprog .cpic{font-size:18px}
+.catprog .cpnm{font-weight:700;font-size:14px;flex:1}
+.catprog .cppct{font-family:'DM Mono',monospace;font-size:12px;color:var(--cc)}
+.catprog .bar{height:5px;background:var(--bg);border-radius:999px;overflow:hidden}
+.catprog .bar i{display:block;height:100%;background:var(--cc);border-radius:999px;transition:width .5s}
+.bottomnav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:520px;display:flex;background:color-mix(in srgb,var(--bg2) 94%,transparent);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:8px 0 calc(8px + env(safe-area-inset-bottom));z-index:30}
+.navbtn{flex:1;background:none;border:none;color:var(--txt3);font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.08em;cursor:pointer;padding:5px;display:flex;flex-direction:column;align-items:center;gap:3px}
+.navbtn .ni{font-size:20px}
+.navbtn.active{color:var(--accent)}
+.modalbg{position:fixed;inset:0;background:rgba(4,7,11,.75);backdrop-filter:blur(4px);z-index:60;display:none;align-items:flex-end;justify-content:center}
+.modalbg.show{display:flex;animation:fade .2s}
+.modal{background:var(--bg2);border:1px solid var(--line2);border-radius:22px 22px 0 0;width:100%;max-width:520px;padding:22px 18px calc(26px + env(safe-area-inset-bottom));animation:slideup .3s cubic-bezier(.2,.9,.2,1)}
+@keyframes slideup{from{transform:translateY(100%)}to{transform:none}}
+.modal h2{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:.03em;margin-bottom:4px}
+.modal p{color:var(--txt2);font-size:13px;margin-bottom:16px}
+.qsopts{display:flex;gap:9px;margin-bottom:14px}
+.qsopt{flex:1;background:var(--card);border:1px solid var(--line2);border-radius:12px;padding:12px 4px;text-align:center;cursor:pointer;font-family:'Bebas Neue',sans-serif;font-size:24px}
+.qsopt small{display:block;font-family:'DM Mono',monospace;font-size:9px;color:var(--txt3);letter-spacing:.1em}
+.qsopt.sel{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.remrow{display:flex;align-items:center;justify-content:space-between;padding:13px 0;border-bottom:1px solid var(--line)}
+.remrow:last-of-type{border:none}
+.remrow b{font-size:14px}.remrow small{display:block;color:var(--txt3);font-size:12px;margin-top:2px}
+.toggle{width:46px;height:26px;border-radius:999px;background:var(--card2);border:1px solid var(--line2);position:relative;cursor:pointer;transition:.2s;flex-shrink:0}
+.toggle.on{background:var(--accent);border-color:var(--accent)}
+.toggle i{position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}
+.toggle.on i{left:22px}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- HOME -->
+  <section class="screen active" id="screen-home">
+    <div class="topbar">
+      <div>
+        <div class="logo">CIRCUIT<span>IQ</span></div>
+        <div class="tagline">R&amp;D · SENSORS · COMPONENTS · EMBEDDED</div>
+      </div>
+      <div class="streakpill">🔥<span id="streakNum">0</span></div>
+    </div>
+    <div class="xpwrap">
+      <div class="xprow">
+        <div class="lvl">LEVEL <span id="lvlNum">1</span><small id="lvlTitle">APPRENTICE</small></div>
+        <div class="xpnum"><span id="xpCur">0</span> / <span id="xpNext">100</span> XP</div>
+      </div>
+      <div class="xpbar"><i id="xpFill" style="width:0%"></i></div>
+    </div>
+    <div class="statstrip">
+      <div class="stat"><b id="stTotal">0</b><span>STUDIED</span></div>
+      <div class="stat"><b id="stMastered">0</b><span>MASTERED</span></div>
+      <div class="stat"><b id="stDue">0</b><span>DUE NOW</span></div>
+    </div>
+    <button class="btn btn-primary" id="reviewBtn" style="margin-bottom:18px">⚡ REVIEW DUE CARDS</button>
+    <div class="sectiontitle">Study Topics</div>
+    <div class="cats" id="catGrid"></div>
+  </section>
+
+  <!-- STUDY -->
+  <section class="screen" id="screen-study">
+    <div class="studytop">
+      <button class="iconbtn" id="exitStudy">←</button>
+      <div class="progwrap">
+        <div class="progmeta"><span id="progCount">1 / 5</span><span id="sessLabel">SESSION</span></div>
+        <div class="prog"><i id="progFill" style="width:0%"></i></div>
+      </div>
+      <div class="timer" id="timer">0:00</div>
+    </div>
+    <div id="cardHost"></div>
+  </section>
+
+  <!-- COMPLETE -->
+  <section class="screen" id="screen-complete">
+    <div class="completewrap">
+      <div class="bigemoji" id="compEmoji">🎯</div>
+      <h1 id="compTitle">SESSION COMPLETE</h1>
+      <div class="sub" id="compSub">Nice work.</div>
+      <div class="xpgain">+<span id="compXp">0</span> XP EARNED</div>
+      <div class="resultgrid">
+        <div class="resultcard"><b id="compKnow">0</b><span>KNEW IT</span></div>
+        <div class="resultcard"><b id="compReview">0</b><span>TO REVIEW</span></div>
+        <div class="resultcard"><b id="compAcc">0%</b><span>ACCURACY</span></div>
+        <div class="resultcard"><b id="compTime">0:00</b><span>TIME</span></div>
+      </div>
+      <button class="btn btn-primary" id="compAgain">STUDY AGAIN</button>
+      <div class="btn-row">
+        <button class="btn btn-ghost" id="compHome">HOME</button>
+        <button class="btn btn-ghost" id="compDash">STATS</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- DASHBOARD -->
+  <section class="screen" id="screen-dash">
+    <div class="topbar"><div class="logo">STATS</div></div>
+    <div class="dashgrid">
+      <div class="dcard"><b id="dXp">0</b><span>TOTAL XP</span></div>
+      <div class="dcard"><b id="dLvl">1</b><span>LEVEL</span></div>
+      <div class="dcard"><b id="dStreak">0</b><span>DAY STREAK</span></div>
+      <div class="dcard"><b id="dMastered">0</b><span>MASTERED</span></div>
+    </div>
+    <div class="sectiontitle">Progress by Topic</div>
+    <div id="dashCats"></div>
+  </section>
+
+  <nav class="bottomnav">
+    <button class="navbtn active" data-nav="home"><span class="ni">⌂</span>HOME</button>
+    <button class="navbtn" data-nav="dash"><span class="ni">📊</span>STATS</button>
+    <button class="navbtn" id="remOpen"><span class="ni">🔔</span>REMIND</button>
+  </nav>
+  <button class="fab" id="quickFab">⚡</button>
+
+  <!-- QUICK STUDY MODAL -->
+  <div class="modalbg" id="qsModal">
+    <div class="modal">
+      <h2>QUICK STUDY</h2>
+      <p>How many cards to drill right now?</p>
+      <div class="qsopts" id="qsOpts">
+        <div class="qsopt" data-n="3">3<small>CARDS</small></div>
+        <div class="qsopt sel" data-n="5">5<small>CARDS</small></div>
+        <div class="qsopt" data-n="10">10<small>CARDS</small></div>
+        <div class="qsopt" data-n="20">20<small>CARDS</small></div>
+      </div>
+      <button class="btn btn-primary" id="qsStart">START</button>
+      <button class="btn btn-ghost" id="qsCancel" style="margin-top:10px">CANCEL</button>
+    </div>
+  </div>
+
+  <!-- REMINDER MODAL -->
+  <div class="modalbg" id="remModal">
+    <div class="modal">
+      <h2>STUDY REMINDERS</h2>
+      <p>Get a daily push notification to keep your streak alive.</p>
+      <div class="remrow">
+        <div><b>Daily reminder</b><small id="remStatus">Notifications off</small></div>
+        <div class="toggle" id="remToggle"><i></i></div>
+      </div>
+      <div class="remrow">
+        <div><b>Reminder time</b><small>When to nudge you</small></div>
+        <input type="time" id="remTime" value="19:00" style="background:var(--card);border:1px solid var(--line2);border-radius:9px;color:var(--txt);padding:7px 10px;font-family:'DM Mono',monospace">
+      </div>
+      <button class="btn btn-primary" id="remTest" style="margin-top:14px">TEST NOTIFICATION</button>
+      <button class="btn btn-ghost" id="remClose" style="margin-top:10px">DONE</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const CATEGORIES=[
+  {id:'sensors', name:'Sensors',           icon:'🌡️',color:'#06b6d4'},
+  {id:'active',  name:'Active Components', icon:'⚡', color:'#8b5cf6'},
+  {id:'passive', name:'Passive Components',icon:'🔧', color:'#f59e0b'},
+  {id:'power',   name:'Power Electronics', icon:'🔋', color:'#ef4444'},
+  {id:'comms',   name:'Comms & Protocols', icon:'📡', color:'#10b981'},
+  {id:'pcb',     name:'PCB & Signal',      icon:'🖥️', color:'#3b82f6'},
+];
+
+const CARDS=[
+{id:1,cat:'sensors',diff:'Beginner',fmt:'flip',q:'What is the Seebeck effect?',a:'Two dissimilar metals joined at different temperatures generate a voltage — the principle behind thermocouples.',explain:'The voltage is proportional to the temperature difference. Type K (chromel-alumel) covers -200°C to +1260°C. Cold-junction compensation corrects for the reference junction temperature in the circuit.'},
+{id:2,cat:'sensors',diff:'Beginner',fmt:'mc',q:'What does RTD stand for?',choices:['Resistance Thermal Detector','Resistance Temperature Detector','Remote Temperature Device','Reactive Thermal Diode'],correct:1,explain:'RTDs measure temperature by the predictable increase of metal resistance with temperature. PT100 (platinum, 100Ω at 0°C) is the most common type — very linear and accurate, but requires precision excitation circuitry.'},
+{id:3,cat:'sensors',diff:'Beginner',fmt:'tf',q:'An NTC thermistor resistance increases as temperature rises.',correct:false,explain:'NTC = Negative Temperature Coefficient — resistance DECREASES with rising temperature. Highly sensitive but non-linear; a linearization circuit or lookup table is needed. PTCs (Positive TC) increase with temperature.'},
+{id:4,cat:'sensors',diff:'Intermediate',fmt:'flip',q:'What is a Wheatstone bridge and why is it used with sensors?',a:'Four resistors forming two voltage dividers; balanced output is zero. Used to measure tiny resistance changes in RTDs/strain gauges with high precision.',explain:'The bridge converts small resistance changes to measurable differential voltages. An instrumentation amplifier amplifies the output. Ratiometric measurement rejects supply voltage variations.'},
+{id:5,cat:'sensors',diff:'Beginner',fmt:'mc',q:'The HC-SR04 ultrasonic sensor fires pulses at:',choices:['20 kHz','40 kHz','80 kHz','120 kHz'],correct:1,explain:'HC-SR04 uses 40 kHz ultrasonic pulses. Distance = (pulse travel time × speed of sound) / 2. Range 2 cm to ~400 cm with ±3 mm accuracy at close range.'},
+{id:6,cat:'sensors',diff:'Intermediate',fmt:'flip',q:'How does a MEMS accelerometer measure acceleration?',a:'A microscopic proof mass on silicon springs shifts under acceleration, changing capacitance between fixed and moving electrodes — converted to voltage.',explain:'MEMS accelerometers are fabricated on silicon wafers. The MPU-6050 combines 3-axis accel + 3-axis gyro. Self-test features verify proper operation.'},
+{id:7,cat:'sensors',diff:'Intermediate',fmt:'mc',q:'What does IMU stand for?',choices:['Internal Measurement Unit','Inertial Measurement Unit','Integrated Motor Unit','Inductive Measurement Interface'],correct:1,explain:'An IMU combines accelerometer + gyroscope (and often magnetometer) to track orientation and motion. Sensor fusion (Kalman or complementary filter) combines all axes for stable estimates.'},
+{id:8,cat:'sensors',diff:'Beginner',fmt:'tf',q:'A Hall effect sensor can measure DC current without breaking the circuit.',correct:true,explain:'Hall effect sensors detect the magnetic field around a current-carrying conductor — non-invasive and isolated. ICs like the ACS712 integrate Hall element, amplifier, and compensation. Bidirectional measurement is possible.'},
+{id:9,cat:'sensors',diff:'Intermediate',fmt:'flip',q:'What is a strain gauge and how does it work?',a:'A thin metallic foil whose resistance changes with mechanical deformation (strain). Strain = ΔR/(R×GF) where GF is the gauge factor (~2 for metal foil).',explain:'Strain gauges are bonded to structures. Four gauges in a Wheatstone bridge cancel temperature effects. Used in load cells, pressure sensors, and structural health monitoring.'},
+{id:10,cat:'sensors',diff:'Beginner',fmt:'mc',q:'Which sensor type measures angular rate (deg/s)?',choices:['Accelerometer','Magnetometer','Gyroscope','Barometer'],correct:2,explain:'A gyroscope measures angular velocity using the Coriolis effect. MEMS gyros have a vibrating mass that deflects proportionally to rotation rate. Integrating angular rate gives angle, but gyros drift — combine with accelerometer for stable orientation.'},
+{id:11,cat:'sensors',diff:'Intermediate',fmt:'flip',q:'Photodiode vs phototransistor — key tradeoffs?',a:'Photodiode: fast response, low dark current, precise — ideal for high-speed/precision light measurement. Phototransistor: built-in current gain (β), higher output but slower and noisier.',explain:'Photodiodes are used in LiDAR, fiber optic receivers, and precision light measurement. Phototransistors suit slower applications like proximity detection and conveyor belt counting.'},
+{id:12,cat:'sensors',diff:'Beginner',fmt:'mc',q:'LiDAR measures distance using:',choices:['Sound waves','Infrared heat','Time-of-flight of laser pulses','Magnetic field variations'],correct:2,explain:'LiDAR fires laser pulses and measures return time. Distance = (speed of light × time) / 2. Used for 3D mapping, autonomous vehicles, and robotics.'},
+{id:13,cat:'sensors',diff:'Intermediate',fmt:'tf',q:'A capacitive touch sensor works by detecting changes in resistance.',correct:false,explain:'Capacitive touch sensors detect changes in CAPACITANCE. A human finger (conductive) near the electrode increases the capacitance to ground. ICs like the MPR121 measure this change. No moving parts.'},
+{id:14,cat:'sensors',diff:'Intermediate',fmt:'flip',q:'What limits an FSR (Force Sensitive Resistor) accuracy?',a:'FSRs have ±10–20% repeatability error and hysteresis. Useful for detecting presence/pressure threshold but not calibrated force measurement.',explain:'For precision force measurement use a load cell (strain gauge based). FSRs suit gesture detection, grip sensing, and simple threshold switches. Resistance drops from MΩ to kΩ with applied force.'},
+{id:15,cat:'sensors',diff:'Beginner',fmt:'mc',q:'The DS18B20 temperature sensor communicates via:',choices:['I2C','SPI','1-Wire','UART'],correct:2,explain:'DS18B20 uses Dallas 1-Wire — power and data on one wire. Multiple sensors share one GPIO pin via unique 64-bit ROM addresses. Resolution configurable 9–12 bit. Parasitic power mode draws energy from the data line itself.'},
+{id:16,cat:'sensors',diff:'Advanced',fmt:'flip',q:'What is a piezoelectric sensor best suited for?',a:'Dynamic measurements: vibration, shock, ultrasound. NOT for static force — charge leaks away. Requires a charge amplifier (high-impedance op-amp).',explain:'Materials: quartz, PZT ceramic, PVDF film. Used in accelerometers, knock sensors, flow meters, and ultrasonic transducers. PVDF film sensors are flexible and conformable.'},
+{id:17,cat:'sensors',diff:'Intermediate',fmt:'mc',q:'A MEMS barometric sensor like the BMP388 can estimate:',choices:['Current','Magnetic heading','Altitude','Color temperature'],correct:2,explain:'Pressure decreases with altitude per the barometric formula. Every ~8.5 m rise ≈ 1 hPa drop. Pressure sensors achieve ±0.5 m altitude resolution. Used in drones, weather stations, and indoor floor detection.'},
+{id:18,cat:'sensors',diff:'Beginner',fmt:'tf',q:'An IR proximity sensor works by measuring the intensity of reflected IR light.',correct:true,explain:'An IR LED emits light; a photodiode detects reflection. Closer objects reflect more light → higher signal. Ambient light and surface reflectivity affect readings. ToF sensors overcome these limitations.'},
+{id:19,cat:'sensors',diff:'Advanced',fmt:'flip',q:'What is sensor fusion and why is it needed?',a:'Combining data from multiple sensors (gyro + accel + mag) using algorithms like Kalman or Mahony filters to produce more accurate and stable estimates than any single sensor.',explain:'Gyros drift. Accelerometers are noisy and affected by vibration. Magnetometers are affected by ferrous metals. Fusion weights each sensor by its reliability at different timescales.'},
+{id:20,cat:'sensors',diff:'Intermediate',fmt:'mc',q:'Best sensor type for detecting a metallic object without contact:',choices:['Capacitive proximity','Inductive proximity','Ultrasonic','Optical encoder'],correct:1,explain:'Inductive proximity sensors use an oscillating EM field. A metal object induces eddy currents, damping the oscillation — triggering detection. Only works on metals. No moving parts, immune to dust/oil. Dominant in industrial automation.'},
+{id:21,cat:'sensors',diff:'Intermediate',fmt:'flip',q:'Absolute vs incremental encoder — key difference?',a:'Absolute: reports actual position at power-up, no homing needed. Incremental: counts pulses from unknown reference — must home on startup.',explain:'Absolute encoders use Gray code for position within a rotation. Incremental encoders output quadrature (A/B) signals for direction. Index pulse (Z) marks one full revolution.'},
+{id:22,cat:'sensors',diff:'Beginner',fmt:'mc',q:'Sensor "resolution" means:',choices:['Maximum input range','Smallest detectable change in the measured quantity','Accuracy vs true value','Response time to a step'],correct:1,explain:'Resolution is the smallest increment a sensor can distinguish. A 12-bit ADC at 3.3V reference has resolution ≈ 0.8 mV. High resolution ≠ high accuracy — offset and nonlinearity also matter.'},
+{id:23,cat:'sensors',diff:'Advanced',fmt:'tf',q:'A thermistor is more linear than a PT100 RTD over a wide temperature range.',correct:false,explain:'RTDs are highly linear — PT100 changes ~0.385 Ω/°C across -200°C to +850°C. Thermistors follow an exponential (Steinhart-Hart) curve — highly NON-linear, limiting useful range without compensation.'},
+{id:24,cat:'sensors',diff:'Advanced',fmt:'flip',q:'Current transformer (CT) vs shunt resistor — when to use each?',a:'CT: clamps around conductor, magnetically isolated, no power loss in circuit — for high-current AC. Shunt: in-line low-resistance resistor, non-isolated — for DC and precision low-current measurements.',explain:'Hall-effect sensors (ACS712) give isolated DC measurement in a convenient IC. Split-core CTs allow retrofit without breaking conductors.'},
+{id:25,cat:'sensors',diff:'Intermediate',fmt:'mc',q:'The MPU-6050 IMU communicates via:',choices:['SPI only','1-Wire','I2C (address set by AD0 pin)','UART'],correct:2,explain:'MPU-6050 uses I2C (up to 400 kHz) with two selectable addresses via AD0 pin. The MPU-6000 variant also supports SPI. It has an auxiliary I2C master bus for connecting a magnetometer.'},
+{id:26,cat:'sensors',diff:'Advanced',fmt:'flip',q:'What is an LVDT and what makes it suitable for harsh environments?',a:'Linear Variable Differential Transformer — contactless linear position sensor using inductive coupling. No electrical contact = unlimited life, operates in oil, high pressure, extreme temperatures.',explain:'LVDTs produce ratiometric output. Resolution is essentially infinite (analog). Used in hydraulic actuators, material testing machines, and aerospace control surfaces.'},
+{id:27,cat:'sensors',diff:'Beginner',fmt:'tf',q:'A photoresistor (LDR) resistance decreases when light intensity increases.',correct:true,explain:'LDR = Light Dependent Resistor. Light releases more charge carriers in the semiconductor — lowering resistance. LDRs are slow (ms response). Used for ambient light sensing and automatic streetlights.'},
+{id:28,cat:'sensors',diff:'Intermediate',fmt:'mc',q:'MQ-series metal oxide gas sensors require a heater because:',choices:['Cryogenic cooling needed','Target gases adsorb on the heated metal oxide surface (~200–400°C) to change resistance','High-voltage bias supply needed','They only work with calibration gas'],correct:1,explain:'MOS gas sensors heat to 200–400°C, drawing ~150–300 mA. Warm-up time 20–60 seconds. Sensitivity varies with temperature and humidity. Suitable for detection, not precision quantification.'},
+{id:29,cat:'sensors',diff:'Advanced',fmt:'flip',q:'What is CMRR and why does it matter for sensor amplifiers?',a:'Common Mode Rejection Ratio — ratio of differential gain to common-mode gain (dB). High CMRR amplifies the sensor signal while rejecting equal noise on both inputs (power line interference, ground noise).',explain:'Instrumentation amplifiers (INA128, AD8221) achieve CMRR >80–100 dB. Critical for bridge sensors with long cable runs picking up 50/60 Hz noise. Shielded twisted-pair cable reduces common-mode interference.'},
+{id:30,cat:'sensors',diff:'Intermediate',fmt:'mc',q:'Which output type requires an external pull-up resistor?',choices:['Analog voltage output','Push-pull digital output','Open-drain / open-collector digital output','4-20 mA current loop'],correct:2,explain:'Open-drain outputs can only pull the line LOW — cannot drive it high. An external pull-up (1–10 kΩ) to supply defines the logic-high state. I2C SDA/SCL lines and many sensor interrupt pins use open-drain outputs.'},
+{id:101,cat:'active',diff:'Beginner',fmt:'flip',q:'What is an op-amp virtual short?',a:'In closed negative feedback, the high open-loop gain forces V+ ≈ V−. No current flows between inputs due to extremely high input impedance.',explain:'Virtual short is fundamental for op-amp circuit analysis: treat V+ = V− and no input current. Breaks down only if the op-amp saturates (input overdrive, supply limits).'},
+{id:102,cat:'active',diff:'Beginner',fmt:'mc',q:'Unity gain bandwidth (GBW) product means:',choices:['Gain is 1 at DC','Gain × bandwidth = constant — higher gain means narrower bandwidth','Maximum output voltage at 1 MHz','Input bias current at unity gain'],correct:1,explain:'GBW product: Av × BW = constant. A 1 MHz GBW op-amp at gain=10 has only 100 kHz bandwidth. Choose op-amp GBW at least 10× higher than your required signal bandwidth for gain/phase margin headroom.'},
+{id:103,cat:'active',diff:'Intermediate',fmt:'tf',q:'An op-amp used open-loop (no feedback) makes a good linear amplifier.',correct:false,explain:'Without feedback, even microvolts of input difference saturates the output due to gains of 100,000+. Open-loop op-amps are used as COMPARATORS. For linear amplification always use negative feedback.'},
+{id:104,cat:'active',diff:'Intermediate',fmt:'flip',q:'What is slew rate in an op-amp?',a:'Maximum rate of output voltage change (V/µs). If required dV/dt exceeds slew rate, output becomes distorted regardless of small-signal bandwidth.',explain:'A 1 V/µs op-amp outputting 10 Vpp at 100 kHz needs dV/dt = 6.28 V/µs — it will slew-limit. Select op-amp with SR > 2π × f × Vpeak.'},
+{id:105,cat:'active',diff:'Beginner',fmt:'mc',q:'N-channel MOSFET turns on when:',choices:['VGS is negative','VGS exceeds threshold voltage (Vth)','Gate current exceeds 10 mA','VDS equals zero'],correct:1,explain:'N-channel enhancement MOSFETs turn on when VGS > Vth (1–4V logic-level, 2–6V power MOSFETs). Gate draws negligible DC current. Logic-level MOSFETs (Vth < 2V) required for 3.3V MCU drive.'},
+{id:106,cat:'active',diff:'Intermediate',fmt:'flip',q:'Why use a gate driver IC instead of driving a MOSFET directly from GPIO?',a:'MOSFETs have significant gate capacitance requiring 1–5A peak current for fast switching. GPIO can only supply ~10–25 mA, causing slow edges, high switching losses, and EMI.',explain:'Gate drivers like TC4427 or UCC27524 source/sink 1–9A peak. For high-side MOSFETs, bootstrap drivers (IR2110) float the gate driver supply above the switching node.'},
+{id:107,cat:'active',diff:'Beginner',fmt:'tf',q:'A comparator and an op-amp are interchangeable in most circuits.',correct:false,explain:'Comparators lack internal frequency compensation, switch faster, and have open-collector outputs for logic interfacing. Using an op-amp as comparator risks oscillation at the threshold. Using a comparator as a linear amplifier often causes instability.'},
+{id:108,cat:'active',diff:'Intermediate',fmt:'flip',q:'What is a Schmitt trigger and why is it critical for digital input conditioning?',a:'A comparator with hysteresis — different thresholds for rising and falling edges. Prevents chatter on slowly-changing or noisy input signals.',explain:'Without hysteresis, noise near the threshold causes rapid output toggling. The 74HC14 Schmitt inverter is standard for conditioning switch inputs, thermistor bridges, and slow sensor outputs.'},
+{id:109,cat:'active',diff:'Advanced',fmt:'mc',q:'Dead time in a synchronous half-bridge prevents:',choices:['Increasing efficiency','Shoot-through — both MOSFETs conducting simultaneously shorting the supply','Output ripple','Setting switching frequency'],correct:1,explain:'Shoot-through creates a supply-to-ground path through both MOSFETs, causing hundreds of amps and device failure. Dead time (50–200 ns) ensures one MOSFET is off before the other turns on. Adaptive dead time circuits minimize body-diode losses.'},
+{id:110,cat:'active',diff:'Intermediate',fmt:'flip',q:'What is an H-bridge and its four operating states?',a:'Four MOSFETs in H-pattern around a motor: Forward, Reverse, Brake (both low-side on), Coast (all off). Bidirectional motor control from a unipolar supply.',explain:'DRV8833, L298N, and TB6612FNG are common H-bridge ICs. PWM on enable pins controls speed. Always add freewheeling diodes or use MOSFETs with body diodes for inductive protection.'},
+{id:111,cat:'active',diff:'Intermediate',fmt:'mc',q:'Primary advantage of MOSFET over BJT for switching:',choices:['Lower on-state voltage at high currents','Voltage-controlled gate requiring no DC drive current — simple digital drive','Higher breakdown voltage','Better linearity in active region'],correct:1,explain:'MOSFETs are voltage-controlled with near-zero DC gate current. BJTs need continuous base current (Ib = Ic/hFE). Above ~100 kHz, MOSFETs dominate. At high currents and low frequencies, IGBTs compete.'},
+{id:112,cat:'active',diff:'Advanced',fmt:'flip',q:'What is a current mirror?',a:'A circuit that replicates a reference current in one or more output branches regardless of load resistance. Core building block of analog ICs — biasing, load circuits in differential pairs, DAC.',explain:'Basic: two matched MOSFETs with tied gates and one diode-connected. Wilson and cascode mirrors improve output impedance. Found in every op-amp, bandgap reference, and linear regulator on-chip.'},
+{id:113,cat:'active',diff:'Beginner',fmt:'mc',q:'What does a watchdog timer do?',choices:['Measures CPU clock frequency','Resets the MCU if software fails to periodically reset it within a timeout','Monitors supply voltage','Controls peripheral power'],correct:1,explain:'Watchdogs prevent system lockup. Software must periodically reset the counter. If a crash, infinite loop, or hang prevents this, hardware reset occurs. Critical in any unattended embedded device.'},
+{id:114,cat:'active',diff:'Intermediate',fmt:'flip',q:'What is DMA (Direct Memory Access)?',a:'Hardware that transfers data between peripherals and memory without CPU involvement. CPU sets up the transfer and does other work while DMA runs in background.',explain:'Essential for high-throughput interfaces: ADC at 1+ Msps, SPI/UART receive buffers, I2S audio streaming. Without DMA, CPU spends most cycles copying bytes one at a time.'},
+{id:115,cat:'active',diff:'Advanced',fmt:'tf',q:'FPGAs execute code sequentially, one instruction at a time, like a microcontroller.',correct:false,explain:'FPGAs implement parallel hardware logic — thousands of operations execute simultaneously each clock cycle. Described in VHDL or Verilog. This enables deterministic timing, ultra-low latency, and throughput impossible in sequential processors.'},
+{id:116,cat:'active',diff:'Intermediate',fmt:'mc',q:'The ESP32 is popular for R&D prototyping because:',choices:['It is a high-voltage gate driver','Dual-core 240 MHz MCU with WiFi, BLE, 34 GPIO, ADC, DAC, I2C, SPI, UART, PWM in a ~$3 module','A 32-bit FPGA board','A precision 24-bit ADC'],correct:1,explain:'The ESP32 integrates everything needed for connected IoT products. Arduino and ESP-IDF frameworks lower the barrier. FreeRTOS, deep sleep (~10 µA), built-in crypto acceleration make it production-viable.'},
+{id:117,cat:'active',diff:'Advanced',fmt:'flip',q:'What is a bootstrap capacitor in a high-side gate driver?',a:'A capacitor charged during low-side on-time to a voltage above the switching node. When the high-side MOSFET must turn on (source floating), the bootstrap cap provides the gate-source voltage needed.',explain:'The cap (100 nF–1 µF ceramic) charges through a diode when the low-side pulls the node to ground. At 100% duty cycle the cap cannot refresh — fundamental limitation of bootstrap drivers.'},
+{id:118,cat:'active',diff:'Intermediate',fmt:'tf',q:'An LDO is more efficient than a buck converter for large voltage drops.',correct:false,explain:'LDO efficiency = Vout/Vin. At 5V in, 3.3V out: efficiency ≈ 66%, rest is heat. A buck converter achieves 85–95% regardless of voltage ratio. Use LDO for low noise, small voltage drop, or low current (<50 mA).'},
+{id:119,cat:'active',diff:'Beginner',fmt:'mc',q:'Why use an instrumentation amplifier (INA) over a standard difference amplifier for sensors?',choices:['Higher output current','Very high input impedance on both inputs, excellent CMRR, gain set by one resistor','Single supply only','Lower noise than any op-amp'],correct:1,explain:'Standard difference amplifiers load the source and are sensitive to resistor matching. INAs (INA128, AD8221) use 3-op-amp topology with very high input impedance and 80–100 dB CMRR. Standard for bridge sensors and ECG front-ends.'},
+{id:120,cat:'active',diff:'Advanced',fmt:'flip',q:'What is a bandgap reference?',a:'A circuit combining PTAT and CTAT voltages to produce a stable ~1.25 V reference largely independent of temperature and supply. The silicon bandgap (~1.12 eV) sets the fundamental reference.',explain:'Precision bandgap references (REF02, LM4040) achieve ±0.1% accuracy and <50 ppm/°C drift. All precision ADCs, DACs, and linear regulators use bandgap references internally.'},
+{id:121,cat:'active',diff:'Intermediate',fmt:'mc',q:'Purpose of a logic level translator IC:',choices:['Amplify digital signals for long runs','Convert signals between different logic voltage levels (e.g., 5V ↔ 3.3V)','Convert analog to digital','Isolate two ground planes'],correct:1,explain:'Mixing 5V legacy ICs with 3.3V MCUs requires level translation. BSS138 MOSFET bidirectional shifter, TXB0108, and PCA9306 (for I2C) are common. Without translation, 5V signals damage 3.3V inputs.'},
+{id:122,cat:'active',diff:'Advanced',fmt:'flip',q:'What is metastability in digital circuits?',a:'When a flip-flop input changes near the clock edge, output can enter an undefined state for an indeterminate time before resolving. Cannot be eliminated, only reduced by synchronizer stages.',explain:'Matters when crossing clock domains or sampling asynchronous signals. Fix: two-flip-flop synchronizer — probability of remaining metastable after second stage is negligible. Three stages for high-speed designs.'},
+{id:123,cat:'active',diff:'Intermediate',fmt:'tf',q:'A MOSFET body diode can substitute for a freewheeling diode in a low-speed motor driver.',correct:true,explain:'Power MOSFETs have an inherent body diode from source to drain. At low switching frequencies (<50 kHz), it conducts during dead time and protects against inductive kickback. At high frequencies the slow reverse recovery is lossy — add a fast Schottky diode in parallel.'},
+{id:124,cat:'active',diff:'Beginner',fmt:'flip',q:'What is PWM and how does it control motor speed or LED brightness?',a:'Pulse Width Modulation — switching output ON/OFF at fixed frequency. Duty cycle (on-time / period) sets average power: 50% duty = 50% average voltage.',explain:'For motors: PWM frequency above 20 kHz avoids motor whine. For LEDs: >100 Hz avoids visible flicker. The load inductance (motor) or filter capacitor smooths the switched waveform to a DC-like average.'},
+{id:125,cat:'active',diff:'Advanced',fmt:'mc',q:'Significance of gate charge (Qg) when selecting a MOSFET for high-frequency switching:',choices:['Lower Qg means lower conduction losses','Lower Qg means less gate drive power (P=Qg×Vgs×fsw) and faster switching','Higher Qg indicates lower threshold voltage','Qg only matters for DC switching'],correct:1,explain:'Gate drive power: P = Qg × Vgs × fsw. At 500 kHz, Qg=50 nC, Vgs=10V: P=0.25W just for gate drive. Select based on total loss (conduction + switching) at target frequency. Lower Qg often means higher RdsON.'},
+{id:126,cat:'active',diff:'Intermediate',fmt:'flip',q:'What is an optocoupler and when would you use one?',a:'An LED and photodetector in one package, transmitting signal via light — providing complete galvanic isolation between input and output circuits.',explain:'Isolates MCU from high-voltage circuits, crosses isolation barriers, protects against ground loops. Speed-limited (10 kHz–1 MHz). High-speed digital isolators (ADUM1201) replace optocouplers in fast applications.'},
+{id:127,cat:'active',diff:'Advanced',fmt:'tf',q:'The 555 timer IC can only operate in monostable (one-shot) mode.',correct:false,explain:'The 555 operates in three modes: monostable (single pulse), astable (continuous oscillator with R1, R2, C), and bistable (SR flip-flop). One of the most widely used ICs ever made due to its versatility.'},
+{id:128,cat:'active',diff:'Intermediate',fmt:'mc',q:'Purpose of a Miller compensation capacitor in an op-amp:',choices:['Increases input impedance','Creates a dominant pole for frequency compensation ensuring stable closed-loop operation','Reduces output impedance','Provides ESD protection'],correct:1,explain:'Miller compensation uses the Miller effect to create a large effective capacitance with a small physical cap. This creates a dominant pole at low frequency, rolling off gain before phase reaches 180° — ensuring stability with negative feedback.'},
+{id:129,cat:'active',diff:'Beginner',fmt:'flip',q:'What is an IGBT and when is it preferred over a MOSFET?',a:'Insulated Gate Bipolar Transistor — MOSFET gate (voltage-controlled) + BJT output (lower Vce_sat at high currents). Preferred above ~600V, ~10A where MOSFET RdsON becomes unacceptably high.',explain:'IGBTs dominate in motor drives (VFDs), solar inverters, EV powertrains, welding. Switch slower than MOSFETs (~20–50 kHz). SiC MOSFETs are displacing IGBTs due to faster switching and lower losses.'},
+{id:130,cat:'active',diff:'Advanced',fmt:'mc',q:'A SAR (successive approximation) ADC converts by:',choices:['Counting clock pulses proportional to voltage','Binary search — comparing input to binary-weighted references bit by bit, MSB first','Integrating input voltage over fixed time','Averaging multiple samples'],correct:1,explain:'SAR ADCs use a DAC and comparator in a binary search: test MSB, keep or discard, then next bit. N-bit conversion takes N clock cycles. Achieves 12–18 bits at 1 Msps+ with low power — dominant MCU ADC architecture.'},
+{id:201,cat:'passive',diff:'Beginner',fmt:'flip',q:'X7R vs Y5V ceramic capacitor dielectric — what is the key difference?',a:'X7R: ±15% capacitance over -55°C to +125°C, stable with voltage — good for bypass/filter. Y5V: up to -82% capacitance loss with temperature and voltage — avoid for precision applications.',explain:'C0G/NP0: ±30 ppm/°C, best stability, for precision timing/filters. Always check capacitance vs. voltage and temperature derating curves in the datasheet. High-K dielectrics (Y5V) are misleadingly rated at zero volts.'},
+{id:202,cat:'passive',diff:'Intermediate',fmt:'mc',q:'Why place a 100 nF ceramic capacitor as close as possible to every IC power pin?',choices:['Increase bulk energy storage','Provide a low-impedance path for high-frequency switching currents, preventing noise propagation','Filter DC bias only','Prevent latch-up'],correct:1,explain:'High-frequency switching currents (ns edge rates) cannot be supplied by bulk capacitors due to parasitic trace inductance. A 100 nF ceramic (low ESR, low ESL) very close to the pin is essential. The trace inductance between cap and pin is critical — minimize it.'},
+{id:203,cat:'passive',diff:'Intermediate',fmt:'flip',q:'What is ESR in a capacitor and why does it matter?',a:'Equivalent Series Resistance — parasitic resistance causing power dissipation and voltage drop when current flows. Low ESR is critical for switching power supply output capacitors.',explain:'High ESR increases output ripple (Vripple = Iripple × ESR) and can affect control loop stability. Electrolytic caps have high ESR; polymer and multilayer ceramic caps have much lower ESR.'},
+{id:204,cat:'passive',diff:'Beginner',fmt:'tf',q:'A larger capacitance is always better for high-frequency power supply decoupling.',correct:false,explain:'Larger capacitors have higher ESL (equivalent series inductance) and lower self-resonant frequency. Above self-resonance the cap appears inductive — no longer effective for bypassing. Use small ceramics (100 nF–1 µF) for HF and large electrolytics (10–100 µF) for bulk energy.'},
+{id:205,cat:'passive',diff:'Intermediate',fmt:'mc',q:'Primary failure risk with tantalum capacitors:',choices:['Gradual capacitance loss','Catastrophic failure (fire/short) if reverse-biased or voltage rating exceeded','High leakage at low temperatures','Piezoelectric noise'],correct:1,explain:'Tantalum caps can catastrophically short-circuit and ignite if reverse-biased or subject to voltage transients near their rating. Always derate to 50–60% of rated voltage. Despite this, tantalum offers high capacitance density and stable characteristics.'},
+{id:206,cat:'passive',diff:'Intermediate',fmt:'flip',q:'What is an inductor saturation current?',a:'The current at which the core material saturates and inductance drops significantly (typically 20–30%). Operating above saturation causes runaway current and loss of converter regulation.',explain:'Inductance is proportional to core permeability; saturating the core reduces permeability and inductance. Select inductors with saturation current rated above maximum instantaneous peak current including startup and fault conditions.'},
+{id:207,cat:'passive',diff:'Beginner',fmt:'mc',q:'What is a ferrite bead used for?',choices:['Energy storage in switching converters','High-frequency EMI filtering — high impedance at RF, passes DC/LF signals','DC blocking in amplifier biasing','Impedance matching in RF circuits'],correct:1,explain:'Ferrite beads have low impedance at DC/LF but high impedance (lossy — converts EMI to heat) at HF (10 MHz+). Used on power supply lines to prevent high-frequency noise spreading. Select based on impedance vs. frequency curve and DC current rating.'},
+{id:208,cat:'passive',diff:'Intermediate',fmt:'flip',q:'Why is I2C pull-up resistor value a tradeoff?',a:'Low value (1 kΩ): fast rise time → high speed, but high current. High value (10 kΩ): low current but slow rise time → limits speed. Standard is 4.7 kΩ for 100–400 kHz.',explain:'I2C lines are open-drain — only pulled low actively; pull-up for high. Rise time = 0.8473 × R × (Cbus + Cstray). At 400 kHz, maximum rise time is 300 ns, which limits R×C. Long buses or many devices require lower resistance.'},
+{id:209,cat:'passive',diff:'Advanced',fmt:'tf',q:'X-capacitors and Y-capacitors in an EMI filter serve the same purpose.',correct:false,explain:'X-capacitors: connected line-to-line, filter differential-mode noise. Y-capacitors: connected line-to-ground, filter common-mode noise. Y-caps are safety-rated — failure must be open-circuit (not short) to prevent shock hazard. Swapping them violates safety standards.'},
+{id:210,cat:'passive',diff:'Intermediate',fmt:'mc',q:'Self-resonant frequency (SRF) of a real inductor is the frequency where:',choices:['Inductive and capacitive reactance cancel — appears resistive','Maximum Q factor occurs','Core saturation begins','DCR equals AC resistance'],correct:0,explain:'Real inductors have parasitic winding capacitance. At SRF, the component appears purely resistive and lossy. Above SRF, it acts as a capacitor. Select inductors with SRF well above operating frequency.'},
+{id:211,cat:'passive',diff:'Beginner',fmt:'flip',q:'What is an RC time constant?',a:'τ = R × C. After 1τ the capacitor charges to 63.2%. After 5τ it is considered fully charged (99.3%). Discharge follows the same exponential curve.',explain:'RC time constants set filter cutoff frequencies (f = 1/(2πRC)), delay circuits, and debounce timing. For 10 kΩ and 100 nF: τ = 1 ms.'},
+{id:212,cat:'passive',diff:'Intermediate',fmt:'mc',q:'A 5V voltage divider (10kΩ / 10kΩ) feeds a 10kΩ load. Output voltage:',choices:['2.5 V','1.67 V','3.33 V','1.25 V'],correct:1,explain:'Lower resistor (10kΩ) in parallel with 10kΩ load = 5kΩ equivalent. Divider: 10kΩ / 5kΩ. Vout = 5 × 5/15 = 1.67 V. This shows why voltage dividers must drive high-impedance loads (Zload >> Rbottom).'},
+{id:213,cat:'passive',diff:'Advanced',fmt:'flip',q:'What is a snubber circuit?',a:'An RC (or RCD) network across a switching device or transformer winding that absorbs voltage spikes from leakage inductance and limits dV/dt — protecting semiconductors and reducing EMI.',explain:'In flyback converters, leakage inductance creates voltage spikes at turn-off potentially exceeding MOSFET drain rating. An RCD clamp or RC snubber absorbs this energy. RC snubbers across diodes reduce reverse-recovery noise.'},
+{id:214,cat:'passive',diff:'Beginner',fmt:'tf',q:'A TVS (Transient Voltage Suppressor) diode is primarily designed for sustained overvoltage protection.',correct:false,explain:'TVS diodes handle transient (short-duration) voltage spikes — ESD, lightning surges, inductive kickback. They clamp voltage very quickly (<1 ps for unidirectional). For sustained overvoltage, use a fuse + TVS or a crowbar circuit.'},
+{id:215,cat:'passive',diff:'Intermediate',fmt:'mc',q:'When should you use 1% tolerance resistors instead of 5%?',choices:['Always — 1% is always better','For precision voltage dividers, gain-setting resistors, current sense, and filter frequency-determining resistors','Only for power resistors above 1W','Only in automotive'],correct:1,explain:'5% resistors introduce up to 10% error in a voltage divider. 1% keeps total error to ~2%. For op-amp gain resistors, current sense shunts, filter resistors, and ratio-accuracy circuits, always use 1% (E96 series) or better.'},
+{id:216,cat:'passive',diff:'Advanced',fmt:'flip',q:'What is a common-mode choke?',a:'Two conductors wound on one core in opposite directions. Differential current sees low inductance (fields cancel); common-mode current sees high inductance. Suppresses common-mode EMI without affecting differential signals.',explain:'Used at power entry filters, USB/CAN/Ethernet transceivers, and motor drive output filters. Different from differential-mode inductors (fields add) which filter noise between the two conductors.'},
+{id:217,cat:'passive',diff:'Beginner',fmt:'mc',q:'Ceramic resonator vs crystal oscillator:',choices:['Ceramic is more accurate (±10 ppm vs ±0.5%)','Ceramic is less accurate (±0.5% vs ±30 ppm) but cheaper with faster startup','Identical accuracy','Crystal requires separate circuit while ceramic is self-oscillating'],correct:1,explain:'Crystals: ±10–30 ppm, high Q, requires precise load caps. Ceramic resonators: ±0.5%, built-in load caps, faster startup, lower cost. Use crystals for UART/CAN timing-critical apps; ceramic resonators for cost-sensitive designs.'},
+{id:218,cat:'passive',diff:'Advanced',fmt:'tf',q:'Thermal resistance (°C/W) of a PCB trace can be improved by using multiple parallel vias.',correct:true,explain:'Each via has ~30–50°C/W thermal resistance; multiple vias in parallel reduce this. Thermal vias under power IC exposed pads (to ground plane) are critical — an array of 9–25 vias can achieve <5°C/W from die to copper plane.'},
+{id:219,cat:'passive',diff:'Intermediate',fmt:'flip',q:'What is ripple current rating of a capacitor?',a:'Maximum RMS AC current the capacitor can sustain without excessive heating (from I²×ESR losses). Exceeding it shortens lifespan or causes failure, especially in switching power supply output filters.',explain:'In a buck converter output, the capacitor sees significant ripple current at the switching frequency. Calculate Irms ripple from the converter design and verify the output cap rating exceeds it with margin.'},
+{id:220,cat:'passive',diff:'Beginner',fmt:'mc',q:'Function of a 0Ω resistor on a PCB:',choices:['Current limiting','Wire link / jumper — connects two traces for reconfiguration or assembly option selection','Impedance matching at RF','Test point placeholder'],correct:1,explain:'0Ω resistors are jumper links manufacturable by pick-and-place. Uses: bridging trace cuts for net separation, selecting circuit variants, breaking measurement points (replace with known value shunt), routing around obstacles.'},
+{id:221,cat:'passive',diff:'Advanced',fmt:'flip',q:'What is the piezoelectric effect in capacitors (microphonics)?',a:'Ceramic capacitors with high-K dielectrics (X5R, X7R, Y5V) physically vibrate with applied voltage and generate voltage from mechanical vibration — causing audible noise in audio circuits and measurement errors.',explain:'For audio and precision ADC references, use C0G/NP0 ceramics (no piezoelectric effect) or film capacitors despite larger size and higher cost.'},
+{id:222,cat:'passive',diff:'Intermediate',fmt:'mc',q:'Cutoff frequency of an LC low-pass filter:',choices:['L × C','1 / (2π × √(LC))','L / C','2π × L × C'],correct:1,explain:'fc = 1/(2π√(LC)). LC filters achieve -40 dB/decade rolloff (2nd order) vs RC -20 dB/decade. No power dissipation (ideal). Inductor DCR and capacitor ESR reduce Q. Used in switching supply output filters and EMI filters.'},
+{id:223,cat:'passive',diff:'Beginner',fmt:'flip',q:'LED current limiting resistor formula:',a:'R = (Vsupply − Vf) / If — where Vf is LED forward voltage (~1.8V red, ~3.2V blue/white) and If is desired forward current (typically 10–20 mA).',explain:'Example: 5V supply, white LED (Vf=3.2V), If=15mA: R = (5−3.2)/0.015 = 120 Ω → use 150 Ω for headroom. Always current-limit LEDs — they have near-zero impedance above Vf and will self-destruct without a series resistor.'},
+{id:224,cat:'passive',diff:'Advanced',fmt:'mc',q:'Skin effect at high frequencies causes:',choices:['Current to spread to full conductor cross-section, reducing resistance','Current to concentrate at conductor surface, increasing effective AC resistance','Magnetic field to escape the core','Core saturation from high-frequency flux'],correct:0,explain:'Skin depth δ = √(ρ/(πfμ)). At 1 MHz in copper, skin depth ≈ 66 µm. Only the surface carries current. AC resistance increases with √f. Mitigations: Litz wire, flat ribbon conductors, or PCB planar magnetics.'},
+{id:225,cat:'passive',diff:'Intermediate',fmt:'flip',q:'Purpose of a pull-down resistor on an MCU GPIO input?',a:'Defines a known LOW logic state when no active signal drives the pin. Prevents floating inputs from randomly toggling due to noise or static.',explain:'A floating input antennas-picks up interference and oscillates unpredictably — common firmware bug. Pull-down to GND (10–100 kΩ) ensures default LOW; pull-up to VCC ensures default HIGH. Many MCUs have internal configurable pull-ups/downs (20–50 kΩ).'},
+{id:301,cat:'power',diff:'Intermediate',fmt:'flip',q:'Why is a buck converter more efficient than an LDO for large voltage drops?',a:'Buck converter stores excess energy in an inductor and returns it to the output — 85–95% efficiency regardless of voltage ratio. LDO dissipates (Vin−Vout)×Iout as heat.',explain:'12V to 3.3V at 1A: LDO dissipates 8.7W as heat vs. buck converter dissipating <1W. The inductor and capacitor are reactive — no theoretical power loss.'},
+{id:302,cat:'power',diff:'Beginner',fmt:'mc',q:'A boost converter produces an output that is:',choices:['Lower than input voltage','Higher than input voltage','Equal to input voltage','Inverted (negative) output'],correct:1,explain:'Boost converters store energy in an inductor during switch on-time, then deliver inductor + source energy to the output during off-time. Vout = Vin/(1−D). Used to run 5V logic from a 3.7V lithium battery.'},
+{id:303,cat:'power',diff:'Intermediate',fmt:'flip',q:'What is CCM vs DCM in a switching converter?',a:'CCM (Continuous Conduction Mode): inductor current never reaches zero — lower ripple. DCM (Discontinuous): current reaches zero each cycle — higher peak currents, occurs at light loads.',explain:'Converters naturally enter DCM at light loads. DCM has higher peak and RMS currents. Synchronous controllers can force CCM. Some controllers use DCM intentionally for simple low-power designs.'},
+{id:304,cat:'power',diff:'Intermediate',fmt:'mc',q:'Volt-second balance principle in inductor design:',choices:['Inductor voltage must equal source voltage','In steady state, volt-seconds during on-time must equal volt-seconds during off-time','Total voltage drop across inductor is zero','Voltage rating must exceed peak input voltage'],correct:1,explain:'For buck: (Vin−Vout)×Ton = Vout×Toff. This gives duty cycle D = Vout/Vin. Violating volt-second balance means inductor current ramps up each cycle until saturation.'},
+{id:305,cat:'power',diff:'Advanced',fmt:'flip',q:'What is a flyback converter?',a:'Isolated DC-DC using a coupled inductor (transformer). Energy stored in primary during switch on; delivered to isolated secondary during switch off. Input and output share no common ground.',explain:'Flyback converters provide galvanic isolation — critical for mains-powered equipment. Multiple secondary windings give multiple output voltages. Common in phone chargers and offline power supplies <200W.'},
+{id:306,cat:'power',diff:'Beginner',fmt:'tf',q:'An LDO generates more heat when the load current is high and input-output voltage difference is large.',correct:true,explain:'P_dissipation = (Vin − Vout) × Iout. At 12V in, 3.3V out, 500 mA: P = 4.35W — requires a heatsink. Thermal resistance from junction to ambient determines maximum safe load.'},
+{id:307,cat:'power',diff:'Advanced',fmt:'mc',q:'What happens if dead time in a synchronous half-bridge is too short?',choices:['Reduced efficiency','Shoot-through — cross-conduction creates a supply-to-ground short','Higher output ripple','Loss of gate drive'],correct:1,explain:'If both MOSFETs conduct simultaneously, supply current spikes to hundreds of amps limited only by parasitic inductance — destroying devices. Minimum dead time = gate fall/rise time + propagation delay differences.'},
+{id:308,cat:'power',diff:'Intermediate',fmt:'flip',q:'What is soft-start in a switching power supply?',a:'A controlled ramp of output voltage from zero to target over a set time (1–10 ms), limiting inrush current and preventing output overshoot on startup.',explain:'Without soft-start, the large output capacitor looks like a short circuit at power-on, pulling huge current. Soft-start gradually increases duty cycle from zero. Implemented via internal timer ramp or external cap on the SS pin.'},
+{id:309,cat:'power',diff:'Intermediate',fmt:'mc',q:'What is UVLO (Under-Voltage Lockout)?',choices:['Protection for output over-voltage','Prevents IC operation below minimum supply voltage, avoiding erratic behavior during brownout','Limits maximum duty cycle','Monitors input current for short-circuit protection'],correct:1,explain:'UVLO ensures the controller only operates when supply voltage is sufficient for proper gate drive and logic. Below UVLO threshold, outputs stay off. Hysteresis prevents oscillation near the threshold.'},
+{id:310,cat:'power',diff:'Advanced',fmt:'flip',q:'Common-mode vs differential-mode EMI — how are they filtered?',a:'Differential-mode (DM): noise between conductors — filter with X-capacitors + differential inductors. Common-mode (CM): noise on both conductors relative to ground — filter with Y-capacitors + common-mode choke.',explain:'Switching converters generate both. DM noise from pulsed inductor current. CM noise from high dV/dt switching node coupled to ground through parasitic capacitance. Both must be addressed for FCC Part 15 / CISPR 22 compliance.'},
+{id:311,cat:'power',diff:'Beginner',fmt:'mc',q:'4-20 mA current loop is preferred over 0-10V voltage signaling in industrial environments because:',choices:['Cheaper to implement','Current is immune to voltage drop on long cable runs — wire resistance causes no measurement error','It is a faster protocol','Current loops can transmit digital data'],correct:1,explain:'Voltage signals are affected by wire resistance and EMI on long runs. Current loops maintain constant current regardless of load resistance. 4 mA = 0% of range, 20 mA = 100%. 4 mA live-zero allows wire break detection.'},
+{id:312,cat:'power',diff:'Advanced',fmt:'flip',q:'What is synchronous rectification in a buck converter?',a:'Replacing the freewheeling diode with a synchronous MOSFET switched in anti-phase. MOSFETs with low RdsON have lower conduction loss than diode Vf, especially at high currents.',explain:'At 10A load, a Schottky diode dissipates 3.5W; MOSFET with 5mΩ RdsON dissipates 0.5W — 7× lower. All modern high-efficiency buck regulators use synchronous rectification.'},
+{id:313,cat:'power',diff:'Intermediate',fmt:'tf',q:'A bootstrap capacitor can maintain high-side MOSFET gate drive indefinitely at 100% duty cycle.',correct:false,explain:'The bootstrap cap charges only when the low-side MOSFET pulls the switching node to ground. At 100% duty cycle the low-side never turns on — the cap cannot recharge and eventually loses gate drive. Solutions: max duty cycle limiting (~95%) or charge-pump-based gate drivers.'},
+{id:314,cat:'power',diff:'Intermediate',fmt:'mc',q:'What does output capacitor ESR do in a switching converter control loop?',choices:['Purely parasitic — always minimize ESR','ESR creates a zero in the transfer function that can help stabilize the control loop','ESR sets switching frequency','ESR determines load step response'],correct:1,explain:'The ESR zero (fz = 1/(2π×ESR×C)) adds +20 dB/decade and +90° phase boost that can help stabilize converters. Ceramic caps with near-zero ESR sometimes destabilize converters designed for electrolytics — a small series resistor restores the ESR zero.'},
+{id:315,cat:'power',diff:'Advanced',fmt:'flip',q:'What is Kelvin (4-wire) resistance measurement?',a:'Separate force and sense connections to the DUT. Force wires carry current; sense wires measure voltage with near-zero current — eliminating lead resistance error from the measurement.',explain:'A 1 mΩ shunt for 100A measurement: 5 mΩ lead resistance would introduce 500% error in 2-wire measurement. With Kelvin: sense wires draw microamps, their drop is negligible. Critical for current sense shunts and sub-ohm measurements.'},
+{id:316,cat:'power',diff:'Beginner',fmt:'tf',q:'A Schottky diode has a higher forward voltage drop than a standard silicon P-N junction diode.',correct:false,explain:'Schottky diodes use a metal-semiconductor junction with forward voltage of 0.15–0.45V vs 0.6–0.7V for silicon P-N diodes. Also no reverse recovery time — critical at high switching frequencies.'},
+{id:317,cat:'power',diff:'Intermediate',fmt:'flip',q:'What is an inrush current limiter (ICL)?',a:'An NTC thermistor or active circuit limiting the high current surge when power is applied to a large capacitive load (bulk caps). Cold NTC starts at 20–100 Ω; heats up to <1 Ω in steady state.',explain:'Required for any mains power supply above ~50W. For repeated hot-switching, an active bypass relay or MOSFET provides controlled re-energization since the NTC may not fully cool.'},
+{id:318,cat:'power',diff:'Advanced',fmt:'mc',q:'In a BMS, cell balancing does what?',choices:['Equalizes temperature across cells','Equalizes state of charge (SOC) across cells to maximize pack capacity and prevent individual cell overvoltage','Controls charging current','Monitors individual cell temperatures'],correct:1,explain:'Individual cell capacity and self-discharge vary. Without balancing, the weakest cell hits cutoff first, limiting the pack. Passive balancing: dissipates excess charge as heat. Active balancing: transfers charge between cells efficiently.'},
+{id:319,cat:'power',diff:'Intermediate',fmt:'flip',q:'What is power factor and why do switching power supplies often have poor PF?',a:'PF = real power (W) / apparent power (VA). Switching supplies draw pulsed current at AC peaks (charging bulk cap), not sinusoidal — distorted current increases RMS but not real power, giving PF 0.5–0.65.',explain:'PFC (Power Factor Correction) boost pre-regulator reshapes input current to follow the AC sine wave, achieving PF > 0.99. Required by IEC 61000-3-2 for equipment above 75W in Europe.'},
+{id:320,cat:'power',diff:'Beginner',fmt:'mc',q:'Efficiency on a switching regulator datasheet means:',choices:['Efficiency = Vin/Vout × 100%','Efficiency = Pout/Pin × 100% — percentage of input power delivered to the load','Efficiency = (1 - ripple/Vout) × 100%','Thermal efficiency — heat radiated vs conducted'],correct:1,explain:'Losses: switching losses (proportional to frequency), conduction losses (I²×RdsON), gate drive losses (Qg×Vgs×fsw), and quiescent current. Efficiency is load-dependent — check the efficiency curve, not just peak efficiency.'},
+{id:321,cat:'power',diff:'Advanced',fmt:'flip',q:'Advantages of SiC (Silicon Carbide) over Silicon in power electronics?',a:'3× wider bandgap → higher breakdown voltage (>1.7 kV); 10× higher electric field → smaller devices; 3× higher thermal conductivity; lower switching losses at 100 kHz+.',explain:'SiC MOSFETs are displacing silicon IGBTs in EV inverters, solar converters, and fast chargers. They switch faster (lower gate charge), sustain higher junction temperatures (175–200°C), and have lower on-resistance at high voltages.'},
+{id:322,cat:'power',diff:'Intermediate',fmt:'mc',q:'Purpose of compensation network in a switching regulator feedback loop:',choices:['Sets switching frequency','Shapes loop gain and phase to achieve stable regulation with adequate phase margin (>45°) and fast transient response','Limits maximum output voltage','Controls soft-start timing'],correct:1,explain:'The power stage has its own poles and zeros. The compensation network (Type I, II, or III) adds poles and zeros to cross 0 dB with sufficient phase margin. Too little phase margin → oscillation. Too much → slow transient response.'},
+{id:323,cat:'power',diff:'Intermediate',fmt:'flip',q:'What is reverse polarity protection and common implementations?',a:'Protection against reversed polarity connection. Implementations: series P-channel MOSFET (low drop, fast), series Schottky diode (simple, ~0.3V drop), or ideal diode controller IC.',explain:'Series Schottky: simplest but wastes 0.3V×Iload. P-channel MOSFET: gate-source becomes negative when polarity correct — turns on hard. Ideal diode ICs (LTC4359) drive the MOSFET to minimize drop dynamically.'},
+{id:324,cat:'power',diff:'Beginner',fmt:'tf',q:'A decoupling capacitor should be placed as far as possible from the IC power pin to allow current sharing across the PCB.',correct:false,explain:'Decoupling caps must be placed as CLOSE as possible to the power pin. Parasitic PCB trace inductance (Ltrace ≈ 1 nH/mm) forms a high-impedance path at high frequencies. Distant caps are effectively isolated from the IC by this inductance during fast switching transients.'},
+{id:325,cat:'power',diff:'Advanced',fmt:'mc',q:'What is a charge pump?',choices:['Rotating machinery pump driven by motor','A circuit using capacitors and switches to generate higher or inverted voltage without an inductor','A current regulator for battery charging','A bootstrap circuit for floating gate drives'],correct:1,explain:'Charge pumps store and transfer charge in capacitors through switch sequences to multiply or invert voltage. No inductor = no magnetic EMI. Lower efficiency than inductive converters but excellent for low-current applications: RS-232 level translators (MAX232), LED drivers, flash memory programming.'},
+{id:401,cat:'comms',diff:'Beginner',fmt:'flip',q:'Describe I2C bus topology and key characteristics.',a:'Two open-drain lines: SDA (data) + SCL (clock) with pull-up resistors. Multi-master capable. 7-bit or 10-bit addressing. Speeds: 100 kHz (standard), 400 kHz (fast), 1 MHz (fast+), 3.4 MHz (high-speed). Max ~400 pF bus capacitance.',explain:'I2C uses ACK/NACK handshaking after each byte. Master generates the clock. Multiple masters require arbitration detection. Clock stretching allows a slave to pause communication.'},
+{id:402,cat:'comms',diff:'Beginner',fmt:'mc',q:'SPI compared to I2C:',choices:['Lower wiring count','Higher throughput (10s of MHz, full-duplex) at the cost of more signal lines (MOSI, MISO, SCLK, CS per device)','Multi-master capability built-in','Longer maximum cable distances'],correct:1,explain:'SPI: 4 wires + 1 CS per slave. Full duplex. No protocol overhead bytes — raw bit rate. Suitable for SD cards (25 MHz), displays, and ADCs. No addressing, no ACK. Slaves cannot initiate communication.'},
+{id:403,cat:'comms',diff:'Intermediate',fmt:'flip',q:'What are the four SPI modes (CPOL/CPHA)?',a:'Mode 0 (CPOL=0/CPHA=0): clock idle low, sample rising edge. Mode 1: sample falling. Mode 2 (CPOL=1/CPHA=0): idle high, sample falling. Mode 3: idle high, sample rising.',explain:'CPOL sets clock idle level; CPHA sets which edge samples data. Most common: Mode 0 and Mode 3. Always check the slave datasheet for required mode — mismatched SPI mode is one of the most common debugging issues.'},
+{id:404,cat:'comms',diff:'Beginner',fmt:'mc',q:'UART requires minimum connections of:',choices:['TX, RX, CLK, GND','TX, RX, GND (plus optional RTS/CTS flow control)','TX, RX, CS, CLK, GND','TX only'],correct:1,explain:'UART is asynchronous — no shared clock. Both sides pre-configure identical baud rate (8N1 is most common). UART frame: 1 start bit + 8 data bits + optional parity + 1–2 stop bits. Common baud rates: 9600, 115200, 921600.'},
+{id:405,cat:'comms',diff:'Intermediate',fmt:'flip',q:'What advantages does RS-485 provide over standard UART?',a:'Differential 2-wire multipoint protocol. Up to 1200m at 100 kbps. Up to 32 nodes on one bus. Immune to common-mode noise. Used in industrial Modbus, DMX lighting, and building automation.',explain:'Differential signaling: receiver measures voltage difference between A and B wires — common-mode noise cancels. Biasing resistors and termination (120 Ω at each end) prevent bus floating and ringing.'},
+{id:406,cat:'comms',diff:'Intermediate',fmt:'mc',q:'CAN bus priority arbitration works by:',choices:['Random back-off like Ethernet','Wired-AND bus: dominant bit (0) always wins over recessive bit (1); lower CAN ID = higher priority and wins arbitration','Token passing between nodes','Time-division multiplexing'],correct:1,explain:'CAN bit timing: all nodes transmit simultaneously. A node transmitting 1 while seeing 0 on bus (another node won) stops transmitting — no collision, no data corruption. The node with the lowest CAN ID wins.'},
+{id:407,cat:'comms',diff:'Beginner',fmt:'tf',q:'I2C supports having multiple masters on the same bus.',correct:true,explain:'I2C supports multi-master through arbitration. If two masters start simultaneously, each monitors SDA — the one whose HIGH state is "stolen" (pulled low by the other) loses arbitration and backs off. The winner continues uninterrupted.'},
+{id:408,cat:'comms',diff:'Intermediate',fmt:'flip',q:'What is I2S and what is it used for?',a:'Inter-IC Sound — synchronous serial bus for PCM digital audio. Three lines: SCK (bit clock), WS (word select / frame sync), SD (serial data). Can be full-duplex with separate TX/RX data lines.',explain:'I2S carries uncompressed stereo audio between digital audio ICs: codecs (SGTL5000), amplifiers (MAX98357), DACs. Sample rates: 8 kHz to 192 kHz+. MEMS microphones (SPH0645) output I2S directly.'},
+{id:409,cat:'comms',diff:'Advanced',fmt:'mc',q:'CRC (Cyclic Redundancy Check) detects:',choices:['Authentication errors only','Bit errors in transmitted data — burst errors up to CRC polynomial degree length are guaranteed detected','Synchronization loss','Missing ACK in I2C'],correct:1,explain:'CRC divides the data polynomial by a generator polynomial; the remainder is appended. The receiver recalculates — non-zero remainder indicates error. CRC-8, CRC-16/CRC-32 used in Modbus, USB, Ethernet. Not a security mechanism.'},
+{id:410,cat:'comms',diff:'Intermediate',fmt:'flip',q:'What is I2C clock stretching?',a:'A slave holds SCL LOW to pause the bus while it processes data or prepares a response. The master must support clock stretching and wait for SCL to be released before continuing.',explain:'Slow slaves (ADC converting, EEPROM writing) use clock stretching. Not all masters support it — check both device datasheets before assuming compatibility. Hardware I2C peripherals vary in support.'},
+{id:411,cat:'comms',diff:'Beginner',fmt:'mc',q:'Standard RC servo expects what pulse width for center position?',choices:['500 µs','1.0 ms','1.5 ms','2.0 ms'],correct:2,explain:'Standard RC servo: 50 Hz (20 ms period). 1.0 ms = full left (-90°), 1.5 ms = center (0°), 2.0 ms = full right (+90°). Digital servos accept higher frequencies and sub-microsecond resolution.'},
+{id:412,cat:'comms',diff:'Advanced',fmt:'flip',q:'What is LVDS (Low Voltage Differential Signaling)?',a:'Differential signaling using ~350 mV differential swings at 1.2V common mode, enabling data rates of 100 Mbps to multi-Gbps with very low power and EMI.',explain:'Used in camera interfaces (MIPI CSI-2), displays (MIPI DSI, eDP), and FPGAs. Low swing and differential nature mean radiated emissions are minimal. Found in every smartphone and embedded vision system.'},
+{id:413,cat:'comms',diff:'Intermediate',fmt:'mc',q:'Purpose of 120 Ω bus termination in CAN and RS-485:',choices:['Limit current to protect transceivers','Match transmission line impedance to prevent signal reflections on long cables','Set common-mode voltage','Provide pull-up to defined idle state'],correct:1,explain:'At high data rates, cables act as transmission lines. Termination resistors matching cable impedance (~120 Ω for twisted pair) absorb signal energy at the end, eliminating reflections. Required at BOTH ends of the bus.'},
+{id:414,cat:'comms',diff:'Beginner',fmt:'flip',q:'Half-duplex vs full-duplex communication:',a:'Full-duplex: simultaneous bidirectional communication on separate TX and RX channels (SPI, UART). Half-duplex: one direction at a time on a shared medium (I2C, RS-485 2-wire, 1-Wire).',explain:'I2C is half-duplex: SDA shared for both directions. SPI is full-duplex: MOSI and MISO are separate. RS-485 is half-duplex in 2-wire (common) mode, full-duplex in 4-wire.'},
+{id:415,cat:'comms',diff:'Advanced',fmt:'mc',q:'Modbus RTU is:',choices:['A microcontroller family','A master-slave serial protocol over RS-485/232, widely used in industrial sensors, PLCs, VFDs, and building automation','A wireless mesh protocol for IoT','A real-time operating system'],correct:1,explain:'Modbus RTU encodes data as binary with CRC-16. Function codes: 03 (read holding registers), 06 (write single register). Dominant industrial protocol since 1979. Every industrial sensor manufacturer supports it.'},
+{id:416,cat:'comms',diff:'Intermediate',fmt:'flip',q:'What is bit-banging and what are its tradeoffs?',a:'Implementing a serial protocol (I2C, SPI, UART) entirely in software using GPIO and timing delays, rather than dedicated hardware peripheral.',explain:'Advantages: any GPIO can be used, highly flexible, implements non-standard protocols. Disadvantages: CPU-intensive, timing-sensitive (interrupts corrupt frames), no DMA, limited speed. Use hardware peripherals whenever possible.'},
+{id:417,cat:'comms',diff:'Beginner',fmt:'mc',q:'1-Wire (OneWire) advantage over I2C:',choices:['Higher data rate','Only ONE wire needed for both power and data (parasitic power mode)','More devices per bus','Better noise immunity'],correct:1,explain:'1-Wire uses a single conductor for communication AND can power the remote device (parasitic power mode). Devices have unique 64-bit ROM addresses. Used by DS18B20 temperature sensors. Speed: ~16 kbps standard.'},
+{id:418,cat:'comms',diff:'Advanced',fmt:'flip',q:'What is USB enumeration?',a:'Process by which USB host discovers and configures a new device: reset → get device descriptor → assign address → get configuration descriptors → load driver → configure device.',explain:'USB is host-centric — devices cannot initiate. Device descriptors declare VID/PID, class (HID, CDC, mass storage), power requirements, and endpoints. USB-C controllers add CC negotiation for power delivery before enumeration.'},
+{id:419,cat:'comms',diff:'Intermediate',fmt:'mc',q:'Which protocol uses differential signaling, supports up to 1 Mbps, and is dominant in automotive control networks?',choices:['I2C','SPI','CAN bus','RS-232'],correct:2,explain:'CAN bus was developed by Bosch for automotive use. Every modern vehicle uses CAN for engine control, ABS, airbags. CAN FD extends to 8 Mbps. ISO 11898 standard. Used in industrial automation (CANopen, DeviceNet) and medical devices.'},
+{id:420,cat:'comms',diff:'Advanced',fmt:'tf',q:'SPI has built-in arbitration to handle multiple masters.',correct:false,explain:'SPI has NO multi-master arbitration. If two masters drive MOSI or SCLK simultaneously, bus corruption and potential damage occur. For multi-master SPI: use software arbitration (RTOS semaphore), hardware CS matrix, or switch to I2C or CAN.'},
+{id:421,cat:'comms',diff:'Intermediate',fmt:'flip',q:'What is a UART framing error?',a:'Occurs when the stop bit is sampled as LOW (0) instead of HIGH (1), indicating the receiver and transmitter baud rates are mismatched or the signal was corrupted.',explain:'The UART receiver re-synchronizes on the start bit falling edge, then samples at bit-center positions. A LOW stop bit sets the framing error flag. Baud rate mismatch >3% causes intermittent errors; >10% causes consistent failures.'},
+{id:422,cat:'comms',diff:'Beginner',fmt:'mc',q:'I2C raw byte for 7-bit address 0x48, READ operation (R/W=1):',choices:['0x48','0x90','0x91','0x49'],correct:2,explain:'7-bit address 0x48 = 0100 1000. Shift left: 1001 0000 = 0x90. Add R/W=1: 1001 0001 = 0x91. Most I2C libraries handle this automatically, but understanding it helps diagnose bus analyzer captures.'},
+{id:423,cat:'comms',diff:'Advanced',fmt:'flip',q:'What is a UART circular (ring) buffer?',a:'A fixed-size buffer where write pointer wraps around; ISR writes incoming bytes; main code reads. Decouples fast interrupt rate from slow processing rate, preventing character overrun.',explain:'Without a buffer, the receive interrupt must process each byte before the next arrives (at 115200 baud, bytes arrive every 87 µs). DMA-based circular buffer eliminates per-byte interrupt overhead entirely.'},
+{id:424,cat:'comms',diff:'Intermediate',fmt:'mc',q:'MQTT is designed for:',choices:['High-speed video streaming','Lightweight publish-subscribe messaging for IoT devices with constrained bandwidth','Real-time control systems requiring determinism','Secure file transfer over industrial networks'],correct:1,explain:'MQTT uses broker-based pub/sub model. QoS levels: 0 (fire and forget), 1 (at least once), 2 (exactly once). 2-byte minimum overhead. Runs over TCP/IP. Standard for ESP32 IoT projects. Brokers: Mosquitto, AWS IoT, HiveMQ.'},
+{id:425,cat:'comms',diff:'Intermediate',fmt:'flip',q:'What is clock domain crossing (CDC)?',a:'When digital signals pass between circuits clocked by different asynchronous clock domains. Without synchronization, setup/hold time violations cause metastability — random bit errors.',explain:'Common in FPGAs and SoCs with multiple clock domains. Solutions: two-flip-flop synchronizer for single-bit signals, asynchronous FIFO (gray-coded pointers) for multi-bit data. CDC analysis tools identify crossing issues during RTL design.'},
+{id:501,cat:'pcb',diff:'Beginner',fmt:'flip',q:'What is trace impedance and why does it matter for high-speed signals?',a:'A PCB trace acts as a transmission line with characteristic impedance (~50 Ω for RF, 90 Ω differential for USB). If source/load impedance doesn\'t match, reflections occur — ringing, eye diagram closure, and data errors.',explain:'Controlled impedance traces require specific trace width, dielectric height, and substrate εr. Rule of thumb: if trace length > λ/10 of highest frequency, treat as transmission line and add termination.'},
+{id:502,cat:'pcb',diff:'Intermediate',fmt:'mc',q:'Why must bypass capacitors be on the SAME PCB side as the IC, as close as possible to power pins?',choices:['Manufacturing requirement only','Minimizes current loop area and parasitic inductance — trace to cap to IC power pin must be as short as possible','Bottom-side placement causes thermal problems','Component height restrictions'],correct:1,explain:'A 1mm trace has ~1 nH inductance. At 100 MHz: inductive reactance = 0.63 Ω — higher than the 100 nF cap impedance. The bypass cap is short-circuited by its own lead inductance at high frequencies unless the current path is minimized.'},
+{id:503,cat:'pcb',diff:'Intermediate',fmt:'flip',q:'What is the 3W rule for PCB trace spacing?',a:'Maintain center-to-center spacing of 3× the trace width to reduce crosstalk by 70%. Insufficient spacing causes capacitive and inductive coupling between adjacent traces.',explain:'The EM field around a trace extends ~1× trace width on each side. At 3W spacing, field overlap is minimal. For critical signals (clock, RF) use 5W or add ground guard traces. Crosstalk is proportional to trace length and inversely proportional to spacing.'},
+{id:504,cat:'pcb',diff:'Beginner',fmt:'mc',q:'Primary purpose of a ground plane in PCB design:',choices:['Mechanical support','Low-impedance return path for signals, reduces EMI, enables controlled impedance, and spreads heat','Increases PCB weight','Serves as heatsink only'],correct:1,explain:'Without a ground plane, return currents take long detour paths creating large current loops that radiate EMI. With a solid ground plane, return current flows directly under the signal trace — minimum loop area, minimum inductance.'},
+{id:505,cat:'pcb',diff:'Advanced',fmt:'flip',q:'Critical rules for differential pair routing:',a:'Route traces close together, equal length (within 5–10 mils), same layer, maintaining constant separation. No splits in ground plane beneath. Maintain differential impedance (90 Ω USB, 100 Ω LVDS, 120 Ω CAN).',explain:'Asymmetric routing converts differential signal to common-mode (antenna mode). Length mismatch causes skew, degrading eye diagram. Consistent spacing ensures uniform coupling — inconsistent spacing causes impedance discontinuities.'},
+{id:506,cat:'pcb',diff:'Intermediate',fmt:'mc',q:'Via inductance effect at high speeds:',choices:['Negligible — vias are just short conductors','Each via adds ~1 nH; significant at frequencies where inductive reactance > signal impedance (~500 MHz+ in a 50 Ω system)','Vias reduce capacitance between layers','Via inductance only matters for power rails'],correct:1,explain:'Via inductance ≈ 1 nH per via. At 1 GHz: Xl = 6.3 Ω in a 50 Ω system — 12% impedance mismatch. High-speed designs minimize layer transitions; when necessary use multiple vias in parallel. Anti-pads add capacitance creating resonant notches.'},
+{id:507,cat:'pcb',diff:'Intermediate',fmt:'flip',q:'What is thermal relief and when should you NOT use it?',a:'Spoke connection between a pad and copper pour — reduces heat sinking during soldering so the pad heats properly. Use for through-hole and wave solder components. OMIT for SMD power components (MOSFETs, exposed thermal pads).',explain:'Thermal relief creates thermal resistance intentionally. For SMD power pads, maximum heat flow to ground plane is desired — use solid connection with multiple thermal vias. Component footprint libraries often have wrong thermal relief settings for power components.'},
+{id:508,cat:'pcb',diff:'Beginner',fmt:'mc',q:'Soldermask vs silkscreen on a PCB:',choices:['Same — both insulating coatings','Soldermask: insulating polymer coating over copper preventing solder bridges. Silkscreen: ink layer with reference designators, polarity marks, and logos.','Silkscreen is the copper layer','Soldermask is optional'],correct:1,explain:'Soldermask (usually green) leaves openings only at solder pads. Prevents solder bridges and copper oxidation. Silkscreen (white ink) provides assembly and debug information — reference designators (R1, C1, U1), polarity marks, pin 1 indicators.'},
+{id:509,cat:'pcb',diff:'Advanced',fmt:'flip',q:'What is DFM (Design for Manufacturability) and critical rules?',a:'Ensuring PCB geometry can be reliably manufactured: minimum trace width/spacing (0.1 mm), minimum drill/via size (0.2 mm), adequate paste apertures for small components, test point accessibility, fiducial marks.',explain:'DFM violations cause assembly failures: tombstoning on 0201 capacitors, solder bridges on fine-pitch ICs, insufficient courtyard clearance. Run DFM check in your layout tool before sending Gerbers. Review manufacturer\'s design rules.'},
+{id:510,cat:'pcb',diff:'Intermediate',fmt:'mc',q:'Purpose of fiducial marks on a PCB:',choices:['Indicate component polarity','Reference points for pick-and-place machine vision alignment','Mark drill locations','Indicate board revision'],correct:1,explain:'Fiducials are copper circles (1–3 mm diameter) with soldermask clearance, visible to optical alignment systems. Minimum 3 global fiducials + local fiducials for fine-pitch ICs (0.5 mm pitch or tighter). Without fiducials, placement accuracy suffers for BGAs and QFPs.'},
+{id:511,cat:'pcb',diff:'Advanced',fmt:'flip',q:'Star ground vs ground plane — when to use each?',a:'Star ground: single point where all ground returns meet — prevents current from one subcircuit flowing through another\'s ground. Use for low-frequency mixed-signal audio. Ground plane: low impedance everywhere — use for digital/RF.',explain:'At low frequencies (<1 MHz), star ground prevents ground loop coupling. At high frequencies, a solid plane with minimum loop area is critical. Hybrid: solid plane with a single bridge between analog and digital sections. Never split a ground plane under a high-speed signal trace.'},
+{id:512,cat:'pcb',diff:'Intermediate',fmt:'mc',q:'When would you use 2 oz copper instead of 1 oz copper on a PCB?',choices:['Always — 2 oz is always better','For high-current power traces (>2A) or power planes requiring significant current handling','0.5 oz for all layers to reduce cost','Copper weight has no effect on current capacity'],correct:1,explain:'1 oz copper (35 µm): standard for most PCBs, fine feature resolution possible. 2 oz (70 µm): for power planes and high-current traces, improving current capacity and reducing resistance. Heavier copper makes etching fine features harder and increases cost.'},
+{id:513,cat:'pcb',diff:'Beginner',fmt:'flip',q:'What is an exposed pad (EP) / thermal pad on QFN and DFN packages?',a:'A large solderable copper pad on the bottom of the IC package, directly below the die. Must be soldered to the PCB ground plane (with thermal vias) for both electrical grounding and thermal dissipation.',explain:'Exposed pads dramatically reduce θjb (junction-to-board thermal resistance). PCB footprint must include the thermal land pattern with recommended via array per the datasheet. An unsoldered thermal pad causes the IC to run hot and fail.'},
+{id:514,cat:'pcb',diff:'Advanced',fmt:'mc',q:'The "20H rule" in PCB stackup design means:',choices:['Trace width must be 20× via diameter','Power plane should be set back 20× its dielectric thickness from board edge to reduce edge radiation','Component spacing must be 20 mils from board outline','Solder mask must extend 20 mil beyond copper'],correct:1,explain:'Power planes extending to board edges act as antennas at frequencies where the plane dimension is λ/4. The 20H rule setback reduces this radiation by 70%. On a 4-layer board with 0.2 mm dielectric: 20H = 4 mm setback.'},
+{id:515,cat:'pcb',diff:'Intermediate',fmt:'flip',q:'Why should you never route a high-speed signal trace across a split in the ground plane?',a:'Return current flows directly under the signal trace in the reference plane. A split forces return current to detour around the gap — creating a large loop that radiates EMI and introduces inductance causing reflections.',explain:'One of the most common EMC design mistakes. When crossing plane splits is unavoidable, place a bridging capacitor (10–100 nF) at the crossing point for a high-frequency return path. Signal-ground loop area is the primary predictor of radiated emissions.'},
+{id:516,cat:'pcb',diff:'Beginner',fmt:'mc',q:'What is a test point on a PCB?',choices:['Visual inspection marker only','An exposed pad or through-hole allowing automated test equipment to make electrical contact for ICT or flying probe testing','A thermal relief connection','A mounting hole'],correct:1,explain:'Test points allow in-circuit test (ICT) and flying probe testers to verify solder quality and component values. Every net in a production design should have a test point. Good test coverage catches board-level defects before final product assembly.'},
+{id:517,cat:'pcb',diff:'Advanced',fmt:'flip',q:'How can a fast clock trace cause false resets on a microcontroller?',a:'Capacitive and inductive coupling from a fast clock trace adjacent to a reset line can inject transients. Prevention: 3W trace spacing, ground guard traces, route clock away from reset, add 100 nF filter cap on reset pin.',explain:'A 100 MHz clock can couple 0.1–10 mV onto adjacent traces. Use a dedicated supervisor IC (MAX809) with Schmitt trigger reset for reliable power-on reset and brownout detection in noisy environments.'},
+{id:518,cat:'pcb',diff:'Intermediate',fmt:'mc',q:'Stencil aperture ratio for reliable solder paste release must be:',choices:['0.5 minimum','≥0.66 (area ratio = aperture area / (stencil thickness × perimeter))','Greater than 2.0','Less than 0.4'],correct:1,explain:'Below 0.66 area ratio, paste sticks in the stencil instead of transferring to the pad — leading to insufficient solder and solder balls. For 0201 and 01005 components, stencil thickness must be reduced (100–120 µm vs standard 150 µm).'},
+{id:519,cat:'pcb',diff:'Advanced',fmt:'flip',q:'What is a PCB stackup and why does it matter?',a:'Layer arrangement specifying copper weights, dielectric materials, and thicknesses. Determines controlled impedance, power/ground plane pairing (PDN resonance), crosstalk isolation, and manufacturing cost.',explain:'Typical 4-layer: L1 signal / L2 ground / L3 power / L4 signal. Signals on L1/L4 reference adjacent planes for low-inductance return current. L2/L3 close-coupled provides inter-plane capacitance (PDN). 6-layer improves SI but increases cost ~50%.'},
+{id:520,cat:'pcb',diff:'Beginner',fmt:'mc',q:'IPC-2221 governs:',choices:['PCB assembly soldering standards','Generic standard for PCB design — trace width for current capacity, hole sizing, material specifications','PCB cleaning requirements','Lead-free soldering temperature profiles'],correct:1,explain:'IPC-2221 (and IPC-2152 for current capacity) provides industry-standard design guidelines. IPC-2152 is more accurate for copper weights other than 1 oz and should be used for power trace calculations.'},
+{id:521,cat:'pcb',diff:'Advanced',fmt:'flip',q:'What is PDN impedance and why does it matter?',a:'Frequency-dependent impedance of the power distribution network from VRM to IC power pins. Target: Ztarget = ΔV/ΔI. Too high → power rail droops during fast transients.',explain:'For 1A load step with 50 mV budget: Ztarget = 50 mΩ. The PDN must maintain this from DC to GHz. Capacitors cover different bands: VRM output (100 µF at 1 kHz), bulk board (10 µF at 10 MHz), device bypass (100 nF at 100 MHz).'},
+{id:522,cat:'pcb',diff:'Intermediate',fmt:'mc',q:'Conformal coating is applied to PCBs to:',choices:['Improve copper adhesion','Protect from moisture, contamination, corrosion — required for outdoor, marine, or high-humidity applications','Improve thermal conductivity','Provide controlled impedance coating'],correct:1,explain:'Conformal coating materials: acrylic (UV-curable, reworkable), silicone (high temperature, excellent moisture), epoxy (hardest, not reworkable), urethane (chemical resistance). Masking connectors before coating is critical.'},
+{id:523,cat:'pcb',diff:'Beginner',fmt:'flip',q:'What is creepage and clearance on a PCB?',a:'Creepage: minimum distance along surface between conductors at different potentials. Clearance: minimum through-air distance. Both prevent arcing. Distances increase with voltage and pollution degree.',explain:'IEC 60950/IEC 62368 specify these for IT equipment. At 240 VAC in Pollution Degree 2: clearance ≥2 mm, creepage ≥2 mm typically. Critical at mains connectors, relay contacts, and isolation barriers. Verified during HiPot testing.'},
+{id:524,cat:'pcb',diff:'Advanced',fmt:'mc',q:'What is a return path discontinuity and its effects?',choices:['A broken trace on the signal layer','Any interruption in the reference plane under a signal trace (split, void, anti-pad) forcing return current to detour, increasing loop area and EMI','An unterminated transmission line','An open circuit in a power via'],correct:1,explain:'Return current travels the path of least inductance — directly under the signal trace. Any discontinuity forces a detour, creating a larger loop area. Larger loops radiate and receive EMI efficiently. Design rule: no splits under signal traces, minimize anti-pad sizes.'},
+{id:525,cat:'pcb',diff:'Intermediate',fmt:'flip',q:'What is a net tie and when is it used on a PCB?',a:'A zero-ohm component (or specific footprint) intentionally connecting two otherwise separate nets — typically for joining analog and digital grounds at a single controlled point, or for current measurement insertion.',explain:'Star grounding in mixed-signal designs requires separate analog and digital ground pours connecting at ONE point (net tie). Using a 0Ω resistor as the tie allows the connection to be broken for debugging or replaced with a 1Ω shunt to measure ground noise.'},
+];
+
+// ── State ──────────────────────────────────────────────
+const LEVELS=[
+  {lvl:1,title:'APPRENTICE',xp:0},
+  {lvl:2,title:'TECHNICIAN',xp:100},
+  {lvl:3,title:'ENGINEER',xp:300},
+  {lvl:4,title:'SENIOR ENG',xp:600},
+  {lvl:5,title:'LEAD ENG',xp:1000},
+  {lvl:6,title:'PRINCIPAL',xp:1500},
+  {lvl:7,title:'STAFF ENG',xp:2200},
+  {lvl:8,title:'FELLOW',xp:3000},
+  {lvl:9,title:'ARCHITECT',xp:4000},
+  {lvl:10,title:'MASTER',xp:5500},
+];
+
+const KEY='circuitiq_v1';
+let S={xp:0,streak:0,lastDay:'',progress:{},remOn:false,remTime:'19:00'};
+
+function loadS(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d)S=Object.assign(S,d);}catch(e){}}
+function saveS(){localStorage.setItem(KEY,JSON.stringify(S));}
+function pOf(id){return S.progress[id]||(S.progress[id]={box:0,next:0,correct:0,seen:0});}
+
+function levelInfo(xp){
+  for(let i=LEVELS.length-1;i>=0;i--){if(xp>=LEVELS[i].xp)return LEVELS[i];}
+  return LEVELS[0];
+}
+function nextLevelXp(xp){
+  for(let i=0;i<LEVELS.length;i++){if(LEVELS[i].xp>xp)return LEVELS[i].xp;}
+  return LEVELS[LEVELS.length-1].xp+1000;
+}
+
+// ── Session ────────────────────────────────────────────
+let queue=[],qIdx=0,revealed=false,timerSec=0,timerInt=null,sessStats={know:0,review:0};
+const BOX_DAYS=[0,1,3,7,14,30];
+
+function dueCards(){return CARDS.filter(c=>{const p=pOf(c.id);return Date.now()>=p.next;});}
+function buildQueue(catId,count){
+  let pool;
+  if(catId){pool=CARDS.filter(c=>c.cat===catId);}
+  else{
+    const due=dueCards();
+    pool=due.length?due:CARDS;
+  }
+  // shuffle
+  pool=[...pool].sort(()=>Math.random()-.5);
+  return count?pool.slice(0,count):pool;
+}
+
+function startSession(catId,count){
+  checkStreak();
+  queue=buildQueue(catId,count);
+  if(!queue.length){alert('No cards available!');return;}
+  qIdx=0;revealed=false;sessStats={know:0,review:0};
+  showScreen('study');
+  timerSec=0;clearInterval(timerInt);
+  timerInt=setInterval(()=>{timerSec++;document.getElementById('timer').textContent=fmtTime(timerSec);},1000);
+  renderCard();
+}
+
+function renderCard(){
+  const c=queue[qIdx];
+  const cat=CATEGORIES.find(x=>x.id===c.cat)||{name:c.cat,color:'#888',icon:''};
+  document.getElementById('progCount').textContent=(qIdx+1)+' / '+queue.length;
+  document.getElementById('progFill').style.width=(qIdx/queue.length*100)+'%';
+  const host=document.getElementById('cardHost');
+  const p=pOf(c.id);
+  const diffCls='diff-'+c.diff;
+  let html=`<div class="flashcard" style="--cc:${cat.color}">
+    <div class="cardmeta">
+      <span class="chip catchip">${cat.icon} ${cat.name}</span>
+      <span class="chip ${diffCls}">${c.diff}</span>
+      <span class="chip" style="margin-left:auto;text-transform:uppercase">${c.fmt==='flip'?'FLASHCARD':c.fmt==='mc'?'MULTI-CHOICE':'TRUE/FALSE'}</span>
+    </div>
+    <div class="qtext">${c.q}</div>`;
+
+  if(c.fmt==='flip'){
+    html+=`<div id="answerArea"></div></div>`;
+    html+=`<div class="cardactions"><div class="tapreveal" id="revealBtn">TAP TO REVEAL ANSWER</div><div class="ratings hide" id="ratingBtns">
+      <div class="ratings"><button class="rate nope" onclick="rateCard(0)"><b>✗ Nope</b><small>AGAIN</small></button>
+      <button class="rate kinda" onclick="rateCard(1)"><b>~ Kinda</b><small>REVIEW</small></button>
+      <button class="rate know" onclick="rateCard(2)"><b>✓ Know</b><small>MASTERED</small></button></div></div></div>`;
+  }else if(c.fmt==='mc'){
+    const keys=['A','B','C','D'];
+    html+=`<div class="choices" id="mcArea">`;
+    c.choices.forEach((ch,i)=>html+=`<button class="choice" onclick="answerMC(${i})" data-idx="${i}"><span class="key">${keys[i]}</span>${ch}</button>`);
+    html+=`</div></div><div id="explainArea"></div>`;
+  }else{
+    html+=`<div class="tfrow" id="tfArea">
+      <button class="choice" onclick="answerTF(true)"><span class="key">T</span>TRUE</button>
+      <button class="choice" onclick="answerTF(false)"><span class="key">F</span>FALSE</button>
+    </div></div><div id="explainArea"></div>`;
+  }
+  host.innerHTML=html;
+  revealed=false;
+
+  if(c.fmt==='flip'){
+    document.getElementById('revealBtn').onclick=()=>revealFlip(c);
+  }
+}
+
+function revealFlip(c){
+  revealed=true;
+  document.getElementById('revealBtn').classList.add('hide');
+  document.getElementById('ratingBtns').classList.remove('hide');
+  document.getElementById('answerArea').innerHTML=`<div class="atext"><span class="lab">ANSWER</span>${c.a}<div class="explain"><span class="lab">CONTEXT</span>${c.explain}</div></div>`;
+}
+
+function answerMC(idx){
+  const c=queue[qIdx];
+  const btns=document.querySelectorAll('.choice');
+  btns.forEach(b=>b.disabled=true);
+  const correct=idx===c.correct;
+  btns[idx].classList.add(correct?'correct':'wrong');
+  if(!correct)btns[c.correct].classList.add('correct');
+  btns.forEach((b,i)=>{if(i!==idx&&i!==c.correct)b.classList.add('dim');});
+  const area=document.getElementById('explainArea');
+  area.innerHTML=`<div class="explain" style="margin-top:12px"><span class="lab">${correct?'✓ CORRECT':'✗ INCORRECT'} — ${c.choices[c.correct]}</span>${c.explain}</div>
+  <button class="btn btn-primary" style="margin-top:12px" onclick="rateCard(${correct?2:0})">NEXT →</button>`;
+  if(correct)sessStats.know++;else sessStats.review++;
+}
+
+function answerTF(ans){
+  const c=queue[qIdx];
+  const btns=document.querySelectorAll('.choice');
+  btns.forEach(b=>b.disabled=true);
+  const correct=ans===c.correct;
+  btns[ans?0:1].classList.add(correct?'correct':'wrong');
+  if(!correct)btns[c.correct?0:1].classList.add('correct');
+  const area=document.getElementById('explainArea');
+  area.innerHTML=`<div class="explain" style="margin-top:12px"><span class="lab">${correct?'✓ CORRECT':'✗ INCORRECT'} — ${c.correct?'TRUE':'FALSE'}</span>${c.explain}</div>
+  <button class="btn btn-primary" style="margin-top:12px" onclick="rateCard(${correct?2:0})">NEXT →</button>`;
+  if(correct)sessStats.know++;else sessStats.review++;
+}
+
+function rateCard(rating){
+  const c=queue[qIdx];
+  const p=pOf(c.id);
+  p.seen++;
+  if(rating===2){p.box=Math.min(p.box+1,5);p.correct++;}
+  else if(rating===1){p.box=Math.max(p.box-1,1);}
+  else{p.box=0;}
+  const days=BOX_DAYS[p.box]||0;
+  p.next=Date.now()+days*86400000;
+  saveS();
+  qIdx++;
+  if(qIdx>=queue.length){endSession();}else{renderCard();}
+}
+
+function endSession(){
+  clearInterval(timerInt);
+  const total=queue.length;
+  const xpGain=sessStats.know*10+sessStats.review*3;
+  S.xp+=xpGain;
+  saveS();
+  const acc=total?Math.round(sessStats.know/total*100):0;
+  document.getElementById('compEmoji').textContent=acc>=80?'🏆':acc>=60?'🎯':'💪';
+  document.getElementById('compTitle').textContent=acc>=80?'EXCELLENT!':acc>=60?'SOLID WORK':'KEEP GOING';
+  document.getElementById('compSub').textContent=`${total} cards reviewed`;
+  document.getElementById('compXp').textContent=xpGain;
+  document.getElementById('compKnow').textContent=sessStats.know;
+  document.getElementById('compReview').textContent=sessStats.review;
+  document.getElementById('compAcc').textContent=acc+'%';
+  document.getElementById('compTime').textContent=fmtTime(timerSec);
+  showScreen('complete');
+  updateHomeUI();
+}
+
+// ── UI Helpers ──────────────────────────────────────────
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-'+id).classList.add('active');
+  document.querySelectorAll('.navbtn[data-nav]').forEach(b=>b.classList.toggle('active',b.dataset.nav===id));
+}
+
+function updateHomeUI(){
+  const li=levelInfo(S.xp);
+  const nx=nextLevelXp(S.xp);
+  const prev=levelInfo(nx-1).xp===li.xp?li.xp:li.xp;
+  const pct=Math.min(100,Math.round((S.xp-li.xp)/(nx-li.xp)*100));
+  document.getElementById('lvlNum').textContent=li.lvl;
+  document.getElementById('lvlTitle').textContent=li.title;
+  document.getElementById('xpCur').textContent=S.xp;
+  document.getElementById('xpNext').textContent=nx;
+  document.getElementById('xpFill').style.width=pct+'%';
+  document.getElementById('streakNum').textContent=S.streak;
+  const due=dueCards().length;
+  const mastered=CARDS.filter(c=>pOf(c.id).box>=4).length;
+  const studied=CARDS.filter(c=>pOf(c.id).seen>0).length;
+  document.getElementById('stTotal').textContent=studied;
+  document.getElementById('stMastered').textContent=mastered;
+  document.getElementById('stDue').textContent=due;
+  renderCatGrid();
+}
+
+function renderCatGrid(){
+  const grid=document.getElementById('catGrid');
+  grid.innerHTML='';
+  CATEGORIES.forEach(cat=>{
+    const cards=CARDS.filter(c=>c.cat===cat.id);
+    const mastered=cards.filter(c=>pOf(c.id).box>=4).length;
+    const pct=cards.length?Math.round(mastered/cards.length*100):0;
+    const div=document.createElement('div');
+    div.className='cat';
+    div.style.setProperty('--cc',cat.color);
+    div.innerHTML=`<span class="ic">${cat.icon}</span><div class="nm">${cat.name}</div><div class="ct">${cards.length} cards · ${mastered} mastered</div><div class="bar"><i style="width:${pct}%"></i></div><div class="pct">${pct}%</div>`;
+    div.onclick=()=>startSession(cat.id,null);
+    grid.appendChild(div);
+  });
+}
+
+function renderDash(){
+  document.getElementById('dXp').textContent=S.xp;
+  document.getElementById('dLvl').textContent=levelInfo(S.xp).lvl;
+  document.getElementById('dStreak').textContent=S.streak;
+  document.getElementById('dMastered').textContent=CARDS.filter(c=>pOf(c.id).box>=4).length;
+  const dc=document.getElementById('dashCats');
+  dc.innerHTML='';
+  CATEGORIES.forEach(cat=>{
+    const cards=CARDS.filter(c=>c.cat===cat.id);
+    const mastered=cards.filter(c=>pOf(c.id).box>=4).length;
+    const pct=cards.length?Math.round(mastered/cards.length*100):0;
+    dc.innerHTML+=`<div class="catprog" style="--cc:${cat.color}">
+      <div class="cprow"><span class="cpic">${cat.icon}</span><span class="cpnm">${cat.name}</span><span class="cppct">${pct}%</span></div>
+      <div class="bar"><i style="width:${pct}%"></i></div>
+    </div>`;
+  });
+}
+
+function checkStreak(){
+  const today=new Date().toDateString();
+  if(S.lastDay===today)return;
+  const yesterday=new Date(Date.now()-86400000).toDateString();
+  S.streak=S.lastDay===yesterday?S.streak+1:1;
+  S.lastDay=today;
+  saveS();
+}
+
+function fmtTime(s){return Math.floor(s/60)+':'+(s%60<10?'0':'')+s%60;}
+
+// ── Reminders ───────────────────────────────────────────
+async function initReminders(){
+  if(S.remOn&&'Notification' in window){
+    document.getElementById('remToggle').classList.toggle('on',Notification.permission==='granted');
+    document.getElementById('remStatus').textContent=Notification.permission==='granted'?'On — '+S.remTime:'Permission needed';
+  }
+}
+
+async function toggleReminder(){
+  if(S.remOn){S.remOn=false;saveS();refreshRemUI();return;}
+  if(!('Notification' in window)){alert('Notifications not supported in this browser.');return;}
+  const perm=await Notification.requestPermission();
+  if(perm==='granted'){S.remOn=true;saveS();scheduleReminder();refreshRemUI();}
+  else{alert('Please allow notifications in browser settings.');}
+}
+
+function scheduleReminder(){
+  if(!S.remOn)return;
+  clearTimeout(window._remTimeout);
+  const [h,m]=S.remTime.split(':').map(Number);
+  const now=new Date();
+  const next=new Date(now.getFullYear(),now.getMonth(),now.getDate(),h,m,0,0);
+  if(next<=now)next.setDate(next.getDate()+1);
+  const ms=next-now;
+  window._remTimeout=setTimeout(()=>{fireReminder();scheduleReminder();},ms);
+}
+
+function fireReminder(){
+  if(Notification.permission==='granted'){
+    const n=new Notification('Circuit IQ',{body:'Time for your daily 5-question drill! 🔋',icon:'icon.svg',badge:'icon.svg'});
+    n.onclick=()=>{window.focus();n.close();openQS();};
+  }
+}
+
+function refreshRemUI(){
+  const on=S.remOn&&('Notification' in window)&&Notification.permission==='granted';
+  document.getElementById('remToggle').classList.toggle('on',on);
+  document.getElementById('remStatus').textContent=on?'On — '+S.remTime:'Notifications off';
+}
+
+// ── Quick Study ─────────────────────────────────────────
+let qsCount=5;
+function openQS(){
+  document.getElementById('qsModal').classList.add('show');
+}
+function closeQS(){document.getElementById('qsModal').classList.remove('show');}
+
+// ── Event Wiring ────────────────────────────────────────
+window.addEventListener('DOMContentLoaded',()=>{
+  loadS();
+  updateHomeUI();
+  initReminders();
+
+  // Register service worker
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+
+  // Nav
+  document.querySelectorAll('.navbtn[data-nav]').forEach(b=>{
+    b.onclick=()=>{
+      const id=b.dataset.nav;
+      showScreen(id);
+      if(id==='dash')renderDash();
+      if(id==='home')updateHomeUI();
+    };
+  });
+
+  // Home buttons
+  document.getElementById('reviewBtn').onclick=()=>startSession(null,null);
+  document.getElementById('exitStudy').onclick=()=>{clearInterval(timerInt);showScreen('home');updateHomeUI();};
+
+  // Complete screen
+  document.getElementById('compAgain').onclick=()=>startSession(null,20);
+  document.getElementById('compHome').onclick=()=>{showScreen('home');updateHomeUI();};
+  document.getElementById('compDash').onclick=()=>{showScreen('dash');renderDash();};
+
+  // Quick study
+  document.getElementById('quickFab').onclick=openQS;
+  document.getElementById('qsCancel').onclick=closeQS;
+  document.getElementById('qsOpts').querySelectorAll('.qsopt').forEach(opt=>{
+    opt.onclick=()=>{
+      document.querySelectorAll('.qsopt').forEach(o=>o.classList.remove('sel'));
+      opt.classList.add('sel');
+      qsCount=parseInt(opt.dataset.n);
+    };
+  });
+  document.getElementById('qsStart').onclick=()=>{closeQS();startSession(null,qsCount);};
+
+  // Reminder modal
+  document.getElementById('remOpen').onclick=()=>{refreshRemUI();document.getElementById('remModal').classList.add('show');};
+  document.getElementById('remClose').onclick=()=>document.getElementById('remModal').classList.remove('show');
+  document.getElementById('remToggle').onclick=toggleReminder;
+  document.getElementById('remTest').onclick=()=>{
+    if(Notification.permission==='granted'){fireReminder();}
+    else{toggleReminder();}
+  };
+  document.getElementById('remTime').addEventListener('change',e=>{
+    S.remTime=e.target.value;saveS();
+    if(S.remOn)scheduleReminder();
+    refreshRemUI();
+  });
+
+  // Close modals on backdrop click
+  document.getElementById('qsModal').onclick=e=>{if(e.target===document.getElementById('qsModal'))closeQS();};
+  document.getElementById('remModal').onclick=e=>{if(e.target===document.getElementById('remModal'))document.getElementById('remModal').classList.remove('show');};
+
+  // Listen for notification click from service worker
+  if('serviceWorker' in navigator){
+    navigator.serviceWorker.addEventListener('message',e=>{
+      if(e.data&&e.data.type==='OPEN_QUICK_STUDY')openQS();
+    });
+  }
+});
+</script>
+</body>
+</html>
